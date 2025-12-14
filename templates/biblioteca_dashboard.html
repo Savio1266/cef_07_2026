@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel da Biblioteca – CEF 07</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+    <style>
+        :root {
+            --bg: #020617;
+            --card-bg: #ffffff;
+            --border-soft: rgba(148,163,184,0.35);
+            --primary: #16a34a;
+            --primary-soft: rgba(22,163,74,0.12);
+            --primary-strong: #15803d;
+            --accent: #0ea5e9;
+            --danger: #b91c1c;
+            --text-main: #0f172a;
+            --text-muted: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, sans-serif;
+            background:
+                radial-gradient(circle at top, rgba(74,222,128,0.35), transparent 55%),
+                radial-gradient(circle at bottom, rgba(59,130,246,0.30), transparent 55%),
+                #020617;
+            padding: 18px;
+            color: var(--text-main);
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* TOPO */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-mini {
+            width: 52px;
+            height: 52px;
+            border-radius: 999px;
+            border: 2px solid rgba(22,163,74,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9fafb;
+            box-shadow: 0 8px 18px rgba(22,163,74,0.35);
+        }
+
+        .logo-mini img {
+            max-width: 42px;
+            border-radius: 999px;
+        }
+
+        .topbar-title h1 {
+            margin: 0;
+            font-size: 1.18rem;
+            color: #f9fafb;
+        }
+
+        .topbar-title span {
+            display: block;
+            font-size: 0.78rem;
+            color: rgba(209,213,219,0.9);
+        }
+
+        .topbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .topbar-actions a {
+            font-size: 0.78rem;
+            text-decoration: none;
+            border-radius: 999px;
+            padding: 7px 12px;
+            border: 1px solid rgba(148,163,184,0.7);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15,23,42,0.9);
+            color: #e5e7eb;
+        }
+
+        .topbar-actions a i {
+            font-size: 0.8rem;
+        }
+
+        .topbar-actions a:hover {
+            background: rgba(15,23,42,1);
+            border-color: rgba(148,163,184,0.9);
+        }
+
+        /* CONTEÚDO PRINCIPAL (UMA COLUNA) */
+        .shell {
+            background: #f9fafb;
+            border-radius: 22px;
+            border: 1px solid var(--border-soft);
+            box-shadow: 0 20px 46px rgba(15,23,42,0.45);
+            padding: 18px 16px 20px;
+        }
+
+        /* CABEÇALHO DO PAINEL */
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .panel-header-text {
+            max-width: 640px;
+        }
+
+        .panel-header-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .panel-header-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .panel-header-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(34,197,94,0.12);
+            border: 1px solid rgba(22,163,74,0.45);
+            font-size: 0.75rem;
+            color: var(--primary-strong);
+            margin-top: 4px;
+        }
+
+        .panel-header-chip i {
+            font-size: 0.8rem;
+        }
+
+        /* ESTATÍSTICAS EM CARDS (AINDA UMA LINHA, MAS DENTRO DA ÚNICA COLUNA) */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid rgba(209,213,219,0.95);
+            padding: 10px 10px 9px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .stat-label i {
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .stat-value {
+            margin-top: 4px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-footnote {
+            margin-top: 2px;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .stat-alert {
+            color: var(--danger);
+        }
+
+        /* SEÇÃO ATALHOS */
+        .section-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-title i {
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .section-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .menu-btn {
+            border-radius: 14px;
+            border: 1px solid rgba(209,213,219,0.9);
+            padding: 9px 10px;
+            background: #ffffff;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 0.8rem;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            transition: background 0.12s ease, transform 0.12s ease,
+                        box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+
+        .menu-btn i {
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .menu-btn span {
+            display: block;
+            font-weight: 500;
+        }
+
+        .menu-btn small {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .menu-btn:hover {
+            background: #f9fafb;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(15,23,42,0.08);
+            border-color: rgba(148,163,184,0.9);
+        }
+
+        /* BOTÃO DE SAIR DESTACADO */
+        .logout-row {
+            margin-top: 14px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-logout {
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(239,68,68,0.55);
+            color: #b91c1c;
+            background: rgba(254,226,226,0.9);
+            transition: background 0.12s ease, transform 0.12s ease,
+                        box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+
+        .btn-logout i {
+            font-size: 0.85rem;
+        }
+
+        .btn-logout:hover {
+            background: #fee2e2;
+            border-color: rgba(220,38,38,0.9);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 18px rgba(220,38,38,0.3);
+        }
+
+        /* SEÇÃO DE BOAS PRÁTICAS (CARD ÚNICO) */
+        .best-practices {
+            margin-top: 18px;
+        }
+
+        .best-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid rgba(209,213,219,0.9);
+            padding: 11px 12px 10px;
+        }
+
+        .best-card h3 {
+            margin: 0 0 6px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .best-card h3 i {
+            font-size: 0.95rem;
+            color: var(--accent);
+        }
+
+        .best-card p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .chip-alert {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(248,113,113,0.12);
+            color: var(--danger);
+            font-size: 0.75rem;
+        }
+
+        .chip-alert i {
+            font-size: 0.8rem;
+        }
+
+        /* RESPONSIVO */
+        @media (max-width: 920px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 12px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 500px) {
+            .menu-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- TOPO -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <div class="logo-mini">
+                <img src="/static/logo.jpg" alt="Logo CEF 07">
+            </div>
+            <div class="topbar-title">
+                <h1>Biblioteca CEF 07</h1>
+                <span>Painel do bibliotecário(a) / moderador</span>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <a href="/"><i class="fas fa-home"></i> Página inicial</a>
+        </div>
+    </div>
+
+    <!-- CONTEÚDO EM UMA COLUNA -->
+    <div class="shell">
+
+        <!-- Cabeçalho do painel -->
+        <div class="panel-header">
+            <div class="panel-header-text">
+                <div class="panel-header-title">Visão geral da Biblioteca</div>
+                <div class="panel-header-sub">
+                    Acompanhe rapidamente os empréstimos, devoluções e engajamento
+                    das turmas na leitura. Use os atalhos para registrar os
+                    movimentos e manter os dados sempre atualizados.
+                </div>
+                <div class="panel-header-chip">
+                    <i class="fas fa-leaf"></i>
+                    Leitura como hábito diário no CEF 07
+                </div>
+            </div>
+        </div>
+
+        <!-- Estatísticas principais -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">
+                    <span>Empréstimos ativos hoje</span>
+                    <i class="fas fa-sun"></i>
+                </div>
+                <div class="stat-value">{{ emprestimos_hoje }}</div>
+                <div class="stat-footnote">Livros emprestados com data de hoje.</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">
+                    <span>Livros emprestados no mês</span>
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-value">{{ emprestimos_mes }}</div>
+                <div class="stat-footnote">Total de empréstimos registrados neste mês.</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">
+                    <span>Turma mais leitora (30 dias)</span>
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-value" style="font-size:0.95rem;">
+                    {% if turma_top %}
+                        {{ turma_top.turma_nome }} – {{ turma_top.turno }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </div>
+                <div class="stat-footnote">
+                    {% if turma_top %}
+                        {{ turma_top.total }} empréstimo(s) no período.
+                    {% else %}
+                        Ainda sem registros.
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">
+                    <span>Livros atrasados</span>
+                    <i class="fas fa-exclamation-triangle" style="color:#b91c1c;"></i>
+                </div>
+                <div class="stat-value stat-alert">
+                    {{ atrasados }}
+                </div>
+                <div class="stat-footnote">Empréstimos fora do prazo de devolução.</div>
+            </div>
+        </div>
+
+        <!-- Atalhos rápidos -->
+        <div class="section-title">
+            <i class="fas fa-bolt"></i>
+            Atalhos rápidos
+        </div>
+        <div class="section-subtitle">
+            Escolha uma das opções abaixo para registrar movimentações ou consultar
+            o histórico de leitura dos estudantes e das turmas.
+        </div>
+
+        <div class="menu-grid">
+            <a href="/biblioteca/emprestimos/novo" class="menu-btn">
+                <i class="fas fa-plus-circle"></i>
+                <div>
+                    <span>Registrar Empréstimo</span>
+                    <small>Turma, aluno, livro e data.</small>
+                </div>
+            </a>
+
+            <a href="/biblioteca/emprestimos/devolucao" class="menu-btn">
+                <i class="fas fa-undo"></i>
+                <div>
+                    <span>Registrar Devolução</span>
+                    <small>Livros atualmente emprestados.</small>
+                </div>
+            </a>
+
+            <a href="/biblioteca/historico/estudante" class="menu-btn">
+                <i class="fas fa-user-graduate"></i>
+                <div>
+                    <span>Histórico por Estudante</span>
+                    <small>Livros lidos e atrasos.</small>
+                </div>
+            </a>
+
+            <a href="/biblioteca/historico/turma" class="menu-btn">
+                <i class="fas fa-users"></i>
+                <div>
+                    <span>Histórico por Turma</span>
+                    <small>Engajamento de leitura da turma.</small>
+                </div>
+            </a>
+
+            <a href="/biblioteca/indicadores" class="menu-btn">
+                <i class="fas fa-chart-bar"></i>
+                <div>
+                    <span>Indicadores da Biblioteca</span>
+                    <small>Visão geral e rankings.</small>
+                </div>
+            </a>
+
+            <a href="/biblioteca/gestao_usuarios" class="menu-btn">
+                <i class="fas fa-user-cog"></i>
+                <div>
+                    <span>Gestão de Bibliotecários</span>
+                    <small>Função exclusiva do moderador.</small>
+                </div>
+            </a>
+        </div>
+
+        <!-- Botão de sair -->
+        <div class="logout-row">
+            <a href="{{ url_for('biblioteca.logout_biblioteca') }}" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i>
+                Sair da Biblioteca
+            </a>
+        </div>
+
+        <!-- Boas práticas -->
+        <div class="best-practices">
+            <div class="best-card">
+                <h3><i class="fas fa-book-reader"></i> Boas práticas de uso</h3>
+                <p>
+                    Mantenha sempre os empréstimos atualizados: registre a devolução
+                    assim que o livro retornar à escola. Dessa forma, conseguimos
+                    acompanhar a cultura leitora das turmas, organizar melhor o
+                    acervo e evitar atrasos excessivos na devolução dos livros.
+                </p>
+                <div class="chip-alert">
+                    <i class="fas fa-bell"></i>
+                    {% if atrasados > 0 %}
+                        Há {{ atrasados }} livro(s) atrasado(s). Combine com a turma a devolução.
+                    {% else %}
+                        Nenhum livro atrasado no momento. 👏
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

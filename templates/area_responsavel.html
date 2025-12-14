@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Responsável - Acompanhamento do Aluno</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background: linear-gradient(135deg, #e5edff, #eef2f7);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.15);
+            padding: 20px 20px 24px 20px;
+        }
+
+        /* CABEÇALHO COM LOGO */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+
+        .logo-wrap {
+            width: 70px;
+            height: 70px;
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: 0 0 0 3px #e5e7eb;
+            flex-shrink: 0;
+        }
+
+        .logo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .header-texts {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+        }
+
+        .header-subtitle {
+            font-size: 13px;
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .aluno-info {
+            margin-top: 4px;
+            font-size: 14px;
+            color: #111827;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+        }
+
+        .aluno-info span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .aluno-info strong {
+            font-weight: 600;
+        }
+
+        /* RESUMO RÁPIDO */
+        .overview {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .overview-card {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 8px 10px;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .overview-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #6b7280;
+        }
+
+        .overview-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .overview-tag {
+            font-size: 11px;
+            color: #4b5563;
+        }
+
+        /* ABAS (TABS) */
+        .tabs-nav {
+            margin-top: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            padding: 6px 12px;
+            font-size: 13px;
+            background: #f9fafb;
+            color: #4b5563;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .tab-btn span.icon {
+            font-size: 14px;
+        }
+
+        .tab-btn.active {
+            background: #2563eb;
+            border-color: #1d4ed8;
+            color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
+        }
+
+        .tab-panel {
+            display: none;
+            margin-top: 14px;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* SEÇÕES INTERNAS */
+        .section-card {
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 12px 14px 12px 14px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #111827;
+            margin: 0 0 4px 0;
+        }
+
+        .section-sub {
+            font-size: 12px;
+            color: #6b7280;
+            margin: 0 0 10px 0;
+        }
+
+        /* FORM DE FILTRO */
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .filter-form label {
+            color: #374151;
+        }
+
+        .filter-form select {
+            padding: 5px 8px;
+            font-size: 13px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+        }
+
+        .filter-form select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
+        }
+
+        /* TABELAS */
+        .table-wrapper {
+            margin-top: 6px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .table-scroll {
+            max-height: 260px;
+            overflow-y: auto;
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            background-color: #ffffff;
+        }
+
+        thead tr {
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+        }
+
+        th, td {
+            padding: 7px 8px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+
+        tbody tr:hover {
+            background-color: #eef2ff;
+        }
+
+        .empty {
+            font-size: 13px;
+            color: #6b7280;
+            font-style: italic;
+            margin-top: 4px;
+        }
+
+        .badge-pontos {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background-color: #dcfce7;
+            color: #166534;
+            font-size: 11px;
+        }
+
+        .badge-alerta {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background-color: #fee2e2;
+            color: #b91c1c;
+            font-size: 11px;
+        }
+
+        /* STATUS DE RECADOS */
+        .status-novo {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            background: #ffc107;
+            color: #856404;
+        }
+
+        .status-lido {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            background: #28a745;
+            color: #ffffff;
+        }
+
+        /* STATUS BIBLIOTECA */
+        .status-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+        }
+
+        .status-emprestado {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-devolvido {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        /* DETALHES (CLIQUE PARA VER) */
+        details {
+            text-align: left;
+        }
+
+        details summary {
+            cursor: pointer;
+            font-size: 12px;
+            color: #1d4ed8;
+            list-style: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        details summary::before {
+            content: "➕";
+            font-size: 11px;
+        }
+
+        details[open] summary::before {
+            content: "➖";
+        }
+
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details[open] summary {
+            color: #1e40af;
+        }
+
+        .detalhes-conteudo {
+            margin-top: 4px;
+            font-size: 12px;
+            color: #374151;
+        }
+
+        .detalhes-conteudo ul {
+            margin: 4px 0 0 16px;
+            padding: 0;
+        }
+
+        .detalhes-conteudo li {
+            margin-bottom: 3px;
+        }
+
+        /* BOTÃO VOLTAR */
+        .footer {
+            margin-top: 14px;
+            text-align: right;
+        }
+
+        .btn-voltar {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: none;
+            background-color: #111827;
+            color: #ffffff;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-voltar:hover {
+            background-color: #000000;
+        }
+
+        /* ========= RESPONSIVO ========= */
+
+        /* Levemente menor: 4 -> 3 colunas no overview */
+        @media (max-width: 1100px) {
+            .overview {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        /* Tablets / telas médias: 3 -> 2 colunas */
+        @media (max-width: 900px) {
+            .overview {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .tabs-nav {
+                gap: 6px;
+            }
+        }
+
+        /* Celulares maiores / tablets em pé */
+        @media (max-width: 720px) {
+            body {
+                padding: 8px;
+            }
+
+            .container {
+                padding: 14px;
+                border-radius: 10px;
+            }
+
+            .header-title {
+                font-size: 19px;
+            }
+
+            .tabs-nav {
+                overflow-x: auto;
+                padding-bottom: 4px;
+            }
+
+            .tabs-nav::-webkit-scrollbar {
+                height: 4px;
+            }
+
+            .tabs-nav::-webkit-scrollbar-thumb {
+                background: #cbd5e1;
+                border-radius: 999px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 6px;
+            }
+
+            .table-scroll {
+                max-height: 320px;
+            }
+        }
+
+        /* Celulares pequenos: overview em 1 coluna, header quebra e tabs em coluna */
+        @media (max-width: 520px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .aluno-info {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .overview {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs-nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .tab-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .container {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- CABEÇALHO COM LOGO -->
+    <div class="header">
+        <div class="logo-wrap">
+            <img src="/static/logo.jpg" alt="Logo CEF 07">
+        </div>
+        <div class="header-texts">
+            <h1 class="header-title">Área do Responsável</h1>
+            <p class="header-subtitle">
+                Acompanhe, de forma simples, o que está sendo trabalhado, avaliado e registrado sobre seu filho(a).
+            </p>
+            <div class="aluno-info">
+                <span><strong>Aluno(a):</strong> {{ aluno_nome }}</span>
+                <span><strong>Turma:</strong> {{ turma_nome }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESUMO RÁPIDO -->
+    <div class="overview">
+        <div class="overview-card">
+            <div class="overview-label">Planejamentos</div>
+            <div class="overview-value">{{ planejamentos|length if planejamentos else 0 }}</div>
+            <div class="overview-tag">dos professores</div>
+        </div>
+        <div class="overview-card">
+            <div class="overview-label">Avaliações</div>
+            <div class="overview-value">{{ avaliacoes|length if avaliacoes else 0 }}</div>
+            <div class="overview-tag">conteúdos lançados</div>
+        </div>
+        <div class="overview-card">
+            <div class="overview-label">Ocorrências</div>
+            <div class="overview-value">{{ ocorrencias|length if ocorrencias else 0 }}</div>
+            <div class="overview-tag">registros disciplinares</div>
+        </div>
+        <div class="overview-card">
+            <div class="overview-label">Recados</div>
+            <div class="overview-value">{{ recados_aluno|length if recados_aluno else 0 }}</div>
+            <div class="overview-tag">mensagens dos professores</div>
+        </div>
+        <div class="overview-card">
+            <div class="overview-label">Atestados</div>
+            <div class="overview-value">{{ atestados_aluno|length if atestados_aluno else 0 }}</div>
+            <div class="overview-tag">registros médicos</div>
+        </div>
+        <div class="overview-card">
+            <div class="overview-label">Biblioteca</div>
+            <div class="overview-value">{{ emprestimos_biblioteca|length if emprestimos_biblioteca else 0 }}</div>
+            <div class="overview-tag">empréstimos registrados</div>
+        </div>
+    </div>
+
+    <!-- ABAS -->
+    <div class="tabs-nav">
+        <button type="button" class="tab-btn active" data-tab-target="tab-planejamentos">
+            <span class="icon">📚</span> Planejamentos
+        </button>
+        <button type="button" class="tab-btn" data-tab-target="tab-avaliacoes">
+            <span class="icon">📝</span> Avaliações
+        </button>
+        <button type="button" class="tab-btn" data-tab-target="tab-ocorrencias">
+            <span class="icon">⚠️</span> Ocorrências
+        </button>
+        <button type="button" class="tab-btn" data-tab-target="tab-atestados">
+            <span class="icon">🏥</span> Atestados
+        </button>
+        <button type="button" class="tab-btn" data-tab-target="tab-recados">
+            <span class="icon">💬</span> Recados
+        </button>
+        <button type="button" class="tab-btn" data-tab-target="tab-biblioteca">
+            <span class="icon">📖</span> Biblioteca
+        </button>
+    </div>
+
+    <!-- =============== TAB: PLANEJAMENTOS =============== -->
+    <div class="tab-panel active" id="tab-planejamentos">
+        <div class="section-card">
+            <h2 class="section-title">Planejamentos dos Professores</h2>
+            <p class="section-sub">
+                Veja o que os professores planejaram para a turma em cada bimestre.
+                Clique em <strong>“Ver conteúdos”</strong> para abrir os detalhes.
+            </p>
+
+            <!-- Filtro por bimestre (planejamentos) -->
+            <form method="get" class="filter-form">
+                <label for="bim_plan">Filtrar por bimestre:</label>
+                <select name="bim_plan" id="bim_plan" onchange="this.form.submit()">
+                    <option value="">Todos</option>
+                    <option value="1" {{ 'selected' if bim_plan == '1' else '' }}>1º bimestre</option>
+                    <option value="2" {{ 'selected' if bim_plan == '2' else '' }}>2º bimestre</option>
+                    <option value="3" {{ 'selected' if bim_plan == '3' else '' }}>3º bimestre</option>
+                    <option value="4" {{ 'selected' if bim_plan == '4' else '' }}>4º bimestre</option>
+                </select>
+
+                <!-- Manter os outros filtros ao trocar este -->
+                <input type="hidden" name="bim_av"    value="{{ bim_av    or '' }}">
+                <input type="hidden" name="bim_oc"    value="{{ bim_oc    or '' }}">
+                <input type="hidden" name="bim_rec"   value="{{ bim_rec   or '' }}">
+                <input type="hidden" name="bim_atest" value="{{ bim_atest or '' }}">
+            </form>
+
+            {% if planejamentos %}
+                <div class="table-wrapper">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Professor</th>
+                                <th>Disciplina</th>
+                                <th>Bimestre/Ano</th>
+                                <th>Turmas</th>
+                                <th>Detalhes</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for pl in planejamentos %}
+                                {% set itens = itens_por_planejamento.get(pl['id'], []) %}
+                                <tr>
+                                    <td>{{ pl['professor_login'] }}</td>
+                                    <td>{{ pl['disciplina'] }}</td>
+                                    <td>{{ pl['bimestre'] }}º / {{ pl['ano'] }}</td>
+                                    <td>{{ pl['turmas_nomes'] or '-' }}</td>
+                                    <td>
+                                        {% if itens %}
+                                            <details>
+                                                <summary>Ver conteúdos</summary>
+                                                <div class="detalhes-conteudo">
+                                                    <ul>
+                                                        {% for it in itens %}
+                                                            <li>
+                                                                <strong>Conteúdo:</strong> {{ it['conteudo'] }}
+                                                                {% if it['data_inicio'] or it['data_fim'] %}
+                                                                    &nbsp;|&nbsp;<strong>Período:</strong>
+                                                                    {% if it['data_inicio'] %}{{ it['data_inicio'] }}{% endif %}
+                                                                    {% if it['data_fim'] %} a {{ it['data_fim'] }}{% endif %}
+                                                                {% endif %}
+                                                                &nbsp;|&nbsp;
+                                                                {% if it['concluido'] %}
+                                                                    <span class="badge-pontos">Concluído</span>
+                                                                {% else %}
+                                                                    <span class="badge-alerta">Em andamento</span>
+                                                                {% endif %}
+                                                            </li>
+                                                        {% endfor %}
+                                                    </ul>
+                                                </div>
+                                            </details>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <p class="empty">
+                    Ainda não há planejamentos cadastrados para esta turma (com o filtro atual).
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- =============== TAB: AVALIAÇÕES =============== -->
+    <div class="tab-panel" id="tab-avaliacoes">
+        <div class="section-card">
+            <h2 class="section-title">Conteúdos das Avaliações</h2>
+            <p class="section-sub">
+                Provas, trabalhos e outros instrumentos de avaliação.
+                Clique em <strong>“Ver detalhes”</strong> para saber o que foi cobrado.
+            </p>
+
+            <!-- Filtro por bimestre (avaliações) -->
+            <form method="get" class="filter-form">
+                <label for="bim_av">Filtrar por bimestre:</label>
+                <select name="bim_av" id="bim_av" onchange="this.form.submit()">
+                    <option value="">Todos</option>
+                    <option value="1" {{ 'selected' if bim_av == '1' else '' }}>1º bimestre</option>
+                    <option value="2" {{ 'selected' if bim_av == '2' else '' }}>2º bimestre</option>
+                    <option value="3" {{ 'selected' if bim_av == '3' else '' }}>3º bimestre</option>
+                    <option value="4" {{ 'selected' if bim_av == '4' else '' }}>4º bimestre</option>
+                </select>
+
+                <!-- Manter os outros filtros -->
+                <input type="hidden" name="bim_plan"  value="{{ bim_plan  or '' }}">
+                <input type="hidden" name="bim_oc"    value="{{ bim_oc    or '' }}">
+                <input type="hidden" name="bim_rec"   value="{{ bim_rec   or '' }}">
+                <input type="hidden" name="bim_atest" value="{{ bim_atest or '' }}">
+            </form>
+
+            {% if avaliacoes %}
+                <div class="table-wrapper">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Disciplina</th>
+                                <th>Professor</th>
+                                <th>Bimestre/Ano</th>
+                                <th>Detalhes</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for av in avaliacoes %}
+                                <tr>
+                                    <td>{{ av['data_avaliacao_formatada'] }}</td>
+                                    <td>{{ av['disciplina'] }}</td>
+                                    <td>{{ av['professor_login'] }}</td>
+                                    <td>{{ av['bimestre'] }}º / {{ av['ano'] }}</td>
+                                    <td>
+                                        <details>
+                                            <summary>Ver detalhes</summary>
+                                            <div class="detalhes-conteudo">
+                                                <p><strong>Tipo:</strong> {{ av['tipo_avaliacao'] or '-' }}</p>
+                                                <p><strong>Descrição:</strong> {{ av['descricao_avaliacao'] or '-' }}</p>
+                                                <p><strong>Conteúdos:</strong> {{ av['conteudos'] or '-' }}</p>
+                                                <p>
+                                                    <strong>Pontuação:</strong>
+                                                    {% if av['pontuacao'] is not none %}
+                                                        <span class="badge-pontos">
+                                                            {{ "%.1f"|format(av['pontuacao']) }} pts
+                                                        </span>
+                                                    {% else %}
+                                                        -
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                        </details>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <p class="empty">
+                    Ainda não há avaliações cadastradas para esta turma (com o filtro atual).
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- =============== TAB: OCORRÊNCIAS =============== -->
+    <div class="tab-panel" id="tab-ocorrencias">
+        <div class="section-card">
+            <h2 class="section-title">Ocorrências do Aluno(a)</h2>
+            <p class="section-sub">
+                Registros disciplinares e convocações de responsáveis.
+                Clique em <strong>“Ver detalhes”</strong> para ler o motivo da ocorrência.
+            </p>
+
+            <!-- Filtro por bimestre (ocorrências) -->
+            <form method="get" class="filter-form">
+                <label for="bim_oc">Filtrar por bimestre:</label>
+                <select name="bim_oc" id="bim_oc" onchange="this.form.submit()">
+                    <option value="">Todas</option>
+                    <option value="1" {{ 'selected' if bim_oc == '1' else '' }}>1º bimestre</option>
+                    <option value="2" {{ 'selected' if bim_oc == '2' else '' }}>2º bimestre</option>
+                    <option value="3" {{ 'selected' if bim_oc == '3' else '' }}>3º bimestre</option>
+                    <option value="4" {{ 'selected' if bim_oc == '4' else '' }}>4º bimestre</option>
+                </select>
+
+                <!-- Manter os outros filtros -->
+                <input type="hidden" name="bim_plan"  value="{{ bim_plan  or '' }}">
+                <input type="hidden" name="bim_av"    value="{{ bim_av    or '' }}">
+                <input type="hidden" name="bim_rec"   value="{{ bim_rec   or '' }}">
+                <input type="hidden" name="bim_atest" value="{{ bim_atest or '' }}">
+            </form>
+
+            {% if ocorrencias %}
+                <div class="table-wrapper">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Professor</th>
+                                <th>Chamar Responsável</th>
+                                <th>Detalhes</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for oc in ocorrencias %}
+                                <tr>
+                                    <td>{{ oc['data'] }}</td>
+                                    <td>{{ oc['tipo_ocorrencia'] }}</td>
+                                    <td>{{ oc['professor'] or '-' }}</td>
+                                    <td>
+                                        {% if oc['chamar_responsavel'] == 'sim' %}
+                                            <span class="badge-alerta">Sim</span>
+                                        {% else %}
+                                            Não
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <details>
+                                            <summary>Ver detalhes</summary>
+                                            <div class="detalhes-conteudo">
+                                                <p><strong>Motivo:</strong> {{ oc['motivo'] }}</p>
+                                                <p><strong>Dias de suspensão:</strong> {{ oc['total_dias'] or 0 }}</p>
+                                                <p><strong>Reunião agendada:</strong>
+                                                    {% if oc['data_reuniao'] or oc['hora_reuniao'] %}
+                                                        {{ oc['data_reuniao'] or '' }}
+                                                        {% if oc['hora_reuniao'] %} às {{ oc['hora_reuniao'] }}{% endif %}
+                                                    {% else %}
+                                                        Não registrada
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                        </details>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <p class="empty">
+                    Não há ocorrências registradas para o(a) aluno(a) {{ aluno_nome }} (com o filtro atual).
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- =============== TAB: ATESTADOS =============== -->
+    <div class="tab-panel" id="tab-atestados">
+        <div class="section-card">
+            <h2 class="section-title">Atestados Médicos</h2>
+            <p class="section-sub">
+                Consulte todos os atestados médicos já registrados para o(a) estudante.
+                Esta área é apenas para visualização — não é possível editar ou excluir registros.
+            </p>
+
+            {% if atestados_aluno %}
+                <div class="table-wrapper">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Data do atestado (Ano/Mês/Dia)</th>
+                                <th>Bimestre</th>
+                                <th>Tipo</th>
+                                <th>Dias de afastamento</th>
+                                <th>Observação</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for at in atestados_aluno %}
+                                <tr>
+                                    <td>{{ at['data_atestado'] }}</td>
+                                    <td>{{ at['bimestre'] }}º</td>
+                                    <td>{{ at['tipo_atestado'] }}</td>
+                                    <td>
+                                        {% if at['tipo_atestado'] == 'AFASTAMENTO' %}
+                                            {{ at['total_dias'] or 0 }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if at['tipo_atestado'] == 'OUTROS' and at['outro_tipo'] %}
+                                            {{ at['outro_tipo'] }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <p class="empty">
+                    Não há atestados registrados para o(a) aluno(a) {{ aluno_nome }}.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- =============== TAB: RECADOS =============== -->
+    <div class="tab-panel" id="tab-recados">
+        <div class="section-card">
+            <h2 class="section-title">Recados dos Professores</h2>
+            <p class="section-sub">
+                Mensagens e orientações importantes enviadas pelos professores.
+                Clique em <strong>“Ver recado”</strong> para ler o texto completo.
+            </p>
+
+            <!-- Filtro por bimestre (recados) -->
+            <form method="get" class="filter-form">
+                <label for="bim_rec">Filtrar por bimestre:</label>
+                <select name="bim_rec" id="bim_rec" onchange="this.form.submit()">
+                    <option value="">Todos</option>
+                    <option value="1" {{ 'selected' if bim_rec == '1' else '' }}>1º bimestre</option>
+                    <option value="2" {{ 'selected' if bim_rec == '2' else '' }}>2º bimestre</option>
+                    <option value="3" {{ 'selected' if bim_rec == '3' else '' }}>3º bimestre</option>
+                    <option value="4" {{ 'selected' if bim_rec == '4' else '' }}>4º bimestre</option>
+                </select>
+
+                <!-- Manter os outros filtros -->
+                <input type="hidden" name="bim_plan"  value="{{ bim_plan  or '' }}">
+                <input type="hidden" name="bim_av"    value="{{ bim_av    or '' }}">
+                <input type="hidden" name="bim_oc"    value="{{ bim_oc    or '' }}">
+                <input type="hidden" name="bim_atest" value="{{ bim_atest or '' }}">
+            </form>
+
+            {% if recados_aluno %}
+                <div class="table-wrapper">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Professor</th>
+                                <th>Turma</th>
+                                <th>Status</th>
+                                <th>Recado</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for r in recados_aluno %}
+                                <tr>
+                                    <td>{{ r['data_criacao'][:10] if r['data_criacao'] else '-' }}</td>
+                                    <td>{{ r['professor_login'] }}</td>
+                                    <td>{{ r['turma_nome'] }}</td>
+                                    <td>
+                                        <span class="status-text {% if r['visualizado'] %}status-lido{% else %}status-novo{% endif %}">
+                                            {% if r['visualizado'] %}
+                                                Visualizado
+                                            {% else %}
+                                                Novo
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <details class="detalhes-recado" data-recado-id="{{ r['id'] }}">
+                                            <summary>Ver recado</summary>
+                                            <div class="detalhes-conteudo">
+                                                {{ r['conteudo'] }}
+                                            </div>
+                                        </details>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <p class="empty">
+                    Não há recados registrados para o(a) aluno(a) {{ aluno_nome }} (com o filtro atual).
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- =============== TAB: BIBLIOTECA =============== -->
+    <div class="tab-panel" id="tab-biblioteca">
+        <div class="section-card">
+            <h2 class="section-title">Biblioteca – Empréstimos do Estudante</h2>
+            <p class="section-sub">
+                Acompanhe os livros que o(a) estudante pegou na biblioteca, com status de
+                <strong>Emprestado</strong>, <strong>Devolvido no prazo</strong> ou
+                <strong>Devolvido com atraso</strong>.
+            </p>
+
+            {% if emprestimos_biblioteca %}
+                <div class="table-wrapper">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Livro</th>
+                                <th>Empréstimo</th>
+                                <th>Previsto</th>
+                                <th>Devolução</th>
+                                <th>Status</th>
+                                <th>Situação</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for e in emprestimos_biblioteca %}
+                                <tr>
+                                    <td>{{ e.titulo_livro }}</td>
+                                    <td>{{ e.data_emprestimo_br }}</td>
+                                    <td>{{ e.data_prevista_devolucao_br }}</td>
+                                    <td>{{ e.data_devolucao_br }}</td>
+                                    <td>
+                                        {% if e.status == 'Emprestado' %}
+                                            <span class="status-pill status-emprestado">Emprestado</span>
+                                        {% elif e.status == 'Devolvido' %}
+                                            <span class="status-pill status-devolvido">Devolvido</span>
+                                        {% else %}
+                                            {{ e.status or '-' }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if e.status == 'Emprestado' %}
+                                            —
+                                        {% elif e.status == 'Devolvido' and e.devolucao_pontual == 1 %}
+                                            <span class="badge-pontos">Devolvido no prazo</span>
+                                        {% elif e.status == 'Devolvido' and e.devolucao_pontual == 0 %}
+                                            <span class="badge-alerta">Devolvido com atraso</span>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <p class="empty">
+                    Ainda não há empréstimos de biblioteca registrados para o(a) aluno(a) {{ aluno_nome }}.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- BOTÃO VOLTAR -->
+    <div class="footer">
+        <a href="{{ url_for('index') }}" class="btn-voltar">
+            ← Voltar à página principal
+        </a>
+    </div>
+</div>
+
+<script>
+    // Controle das abas (tabs)
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-tab-target');
+
+            tabButtons.forEach(b => b.classList.remove('active'));
+            tabPanels.forEach(p => p.classList.remove('active'));
+
+            btn.classList.add('active');
+            const targetPanel = document.getElementById(targetId);
+            if (targetPanel) {
+                targetPanel.classList.add('active');
+            }
+        });
+    });
+
+    // Marcar recado como lido quando o responsável abre o <details>
+    document.querySelectorAll('.detalhes-recado').forEach(function (details) {
+        details.addEventListener('toggle', function () {
+            if (this.open) {
+                const recadoId = this.dataset.recadoId;
+                if (!recadoId) return;
+
+                fetch(`/recados_aluno/marcar_lido/${recadoId}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(resp => resp.json())
+                .then(data => {
+                    if (data.success) {
+                        const row = details.closest('tr');
+                        const statusSpan = row.querySelector('.status-text');
+                        if (statusSpan) {
+                            statusSpan.textContent = 'Visualizado';
+                            statusSpan.classList.remove('status-novo');
+                            statusSpan.classList.add('status-lido');
+                        }
+                    }
+                })
+                .catch(err => console.error(err));
+            }
+        });
+    });
+</script>
+</body>
+</html>

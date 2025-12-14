@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>De Olho na Escola - CEF 07</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Fonte moderna -->
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+    <!-- CSS global opcional -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        :root {
+            --bg-page: #e5edff;
+            --bg-card: #ffffff;
+            --accent-1: #2563eb;
+            --accent-2: #0ea5e9;
+            --accent-soft: rgba(37,99,235,0.08);
+            --accent-strong: #4f46e5;
+            --badge-bg: #eef2ff;
+            --card-inner: #f8fafc;
+            --card-border: rgba(148, 163, 184, 0.45);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --pill-bg: #f1f5f9;
+            --pill-border: #cbd5e1;
+            --area-escola: #2563eb;
+            --area-resp: #a855f7;
+            --danger: #f97316;
+
+            /* ✅ CORES NOVAS (gradientes por tipo de acesso) */
+            --grad-escola-a: #06b6d4;   /* ciano */
+            --grad-escola-b: #22c55e;   /* verde */
+            --grad-bib-a: #f59e0b;      /* âmbar */
+            --grad-bib-b: #ef4444;      /* vermelho */
+            --grad-resp-a: #a855f7;     /* roxo */
+            --grad-resp-b: #6366f1;     /* índigo */
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(191,219,254,0.7), transparent 55%),
+                radial-gradient(circle at bottom right, rgba(221,214,254,0.7), transparent 55%),
+                var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            padding: 18px;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            border-radius: 28px;
+            border: 1px solid var(--card-border);
+            background:
+                radial-gradient(circle at 0 0, rgba(191,219,254,0.65), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(221,214,254,0.7), transparent 55%),
+                linear-gradient(135deg, #f9fbff, #edf2ff);
+            box-shadow: 0 16px 40px rgba(15,23,42,0.18);
+            padding: 18px 18px 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* CABEÇALHO PRINCIPAL */
+        .hero-header {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 8px 4px 4px 4px;
+            position: relative;
+        }
+
+        .hero-top-row {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .hero-logo-left {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            min-width: 96px;
+        }
+
+        .hero-logo-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            min-width: 96px;
+        }
+
+        .logo-ring {
+            width: 88px;
+            height: 88px;
+            border-radius: 999px;
+            padding: 3px;
+            background:
+                conic-gradient(from 210deg,
+                    rgba(191,219,254,0.2),
+                    rgba(37,99,235,0.9),
+                    rgba(129,140,248,0.9),
+                    rgba(37,99,235,0.9),
+                    rgba(191,219,254,0.2)
+                );
+            box-shadow: 0 0 16px rgba(59,130,246,0.6);
+            flex: 0 0 auto;
+        }
+
+        .logo-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid rgba(148,163,184,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo-inner img {
+            width: 92%;
+            height: 92%;
+            object-fit: cover;
+            border-radius: 999px;
+        }
+
+        .logo-right-frame{
+            width: 88px;
+            height: 88px;
+            border-radius: 18px;
+            padding: 7px;
+            background: rgba(255,255,255,0.9);
+            border: 1px solid rgba(148,163,184,0.6);
+            box-shadow: 0 10px 22px rgba(148,163,184,0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex: 0 0 auto;
+        }
+
+        .logo-right-frame img{
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .hero-text {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            align-items: center;
+            text-align: center;
+            min-width: 0;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--badge-bg);
+            border: 1px solid rgba(148,163,184,0.8);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+            justify-content: center;
+        }
+
+        .hero-badge i {
+            color: var(--accent-1);
+            font-size: 12px;
+        }
+
+        .hero-title {
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            line-height: 1.15;
+        }
+
+        .hero-title span { color: var(--accent-1); }
+
+        .hero-subtitle {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--text-muted);
+        }
+
+        .status-pill {
+            font-size: 11px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: #ecfdf3;
+            border: 1px solid #22c55e;
+            color: #166534;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            justify-content: center;
+            margin-top: 2px;
+        }
+
+        .status-pill i {
+            font-size: 9px;
+            color: #22c55e;
+        }
+
+        .hero-pills-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 2px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .hero-pill {
+            font-size: 11px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--pill-bg);
+            border: 1px solid var(--pill-border);
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hero-pill i {
+            font-size: 12px;
+            color: var(--accent-1);
+        }
+
+        /* BLOCO CENTRAL */
+        .main-card {
+            border-radius: 22px;
+            border: 1px solid rgba(148,163,184,0.6);
+            background: #ffffff;
+            padding: 18px 16px 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .intro-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .intro-text strong {
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        /* ÁREAS – ESCOLA / RESPONSÁVEL */
+        .areas-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .area-block {
+            border-radius: 16px;
+            padding: 12px 13px 12px 13px;
+            border: 1px solid rgba(148,163,184,0.55);
+            background: #f8fafc;
+            box-shadow: 0 10px 24px rgba(148,163,184,0.25);
+        }
+
+        .area-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .area-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .area-title i { font-size: 16px; }
+
+        .tag-escola,
+        .tag-responsavel {
+            font-size: 11px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+        }
+
+        .tag-escola {
+            background: rgba(219,234,254,0.9);
+            border: 1px solid rgba(37,99,235,0.8);
+            color: #1d4ed8;
+        }
+
+        .tag-responsavel {
+            background: rgba(243,232,255,0.9);
+            border: 1px solid rgba(192,132,252,0.9);
+            color: #6b21a8;
+        }
+
+        .area-description {
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.13s ease, box-shadow 0.13s ease, filter 0.13s ease;
+            white-space: nowrap;
+            color: #fff;
+        }
+
+        .btn i { font-size: 15px; }
+
+        /* ✅ GRADIENTES DIFERENTES POR TIPO DE ACESSO */
+        .btn-escola {
+            background: linear-gradient(120deg, var(--grad-escola-a), var(--grad-escola-b));
+            box-shadow: 0 14px 30px rgba(34,197,94,0.35);
+        }
+        .btn-escola:hover { transform: translateY(-1px); filter: brightness(1.03); }
+
+        .btn-biblioteca {
+            background: linear-gradient(120deg, var(--grad-bib-a), var(--grad-bib-b));
+            box-shadow: 0 14px 30px rgba(239,68,68,0.25);
+        }
+        .btn-biblioteca:hover { transform: translateY(-1px); filter: brightness(1.03); }
+
+        .btn-responsavel {
+            background: linear-gradient(120deg, var(--grad-resp-a), var(--grad-resp-b));
+            box-shadow: 0 14px 30px rgba(129,140,248,0.35);
+        }
+        .btn-responsavel:hover { transform: translateY(-1px); filter: brightness(1.03); }
+
+        /* AVISOS / RECADOS */
+        .recados-wrapper {
+            margin-top: 4px;
+            border-radius: 15px;
+            border: 1px dashed rgba(251, 191, 36, 0.6);
+            background: #fffbeb;
+            padding: 10px 11px 9px 11px;
+        }
+
+        .recados-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .recados-header h2 {
+            margin: 0;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #92400e;
+        }
+
+        .recados-header h2 i { color: #f97316; }
+
+        .recados-tag {
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #fef3c7;
+            border: 1px solid #facc15;
+            color: #92400e;
+            white-space: nowrap;
+        }
+
+        .recados-lista {
+            max-height: 160px;
+            overflow-y: auto;
+            padding-right: 3px;
+        }
+
+        .recado-item {
+            font-size: 12px;
+            padding: 6px 8px;
+            border-radius: 9px;
+            background: #fefce8;
+            border-left: 3px solid #f97316;
+            margin-bottom: 5px;
+            line-height: 1.45;
+            color: #78350f;
+        }
+
+        .recado-item:last-child { margin-bottom: 0; }
+
+        .recado-item strong {
+            display: block;
+            margin-bottom: 2px;
+            color: #92400e;
+            font-weight: 600;
+        }
+
+        /* RODAPÉ */
+        .footer {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-top: 2px;
+            padding-top: 4px;
+            border-top: 1px dashed rgba(148,163,184,0.6);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .footer span { display: block; }
+        .footer strong { color: #0f172a; }
+
+        /* SCROLLBAR SUAVE PARA RECADOS */
+        .recados-lista::-webkit-scrollbar { width: 4px; }
+        .recados-lista::-webkit-scrollbar-track { background: transparent; }
+        .recados-lista::-webkit-scrollbar-thumb {
+            background: rgba(148,163,184,0.9);
+            border-radius: 999px;
+        }
+
+        /* RESPONSIVO — mantém logos nas laterais */
+        @media (max-width: 720px) {
+            body { padding: 12px; }
+
+            .page-wrapper {
+                padding: 16px 14px 12px 14px;
+                border-radius: 22px;
+            }
+
+            .hero-top-row {
+                grid-template-columns: 84px 1fr 84px;
+                gap: 10px;
+            }
+
+            .hero-logo-left, .hero-logo-right { min-width: 84px; }
+
+            .logo-ring { width: 76px; height: 76px; }
+
+            .logo-right-frame{
+                width: 76px;
+                height: 76px;
+                border-radius: 16px;
+                padding: 6px;
+            }
+
+            .hero-title { font-size: 17px; }
+            .hero-subtitle { font-size: 10px; }
+
+            .btn-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .hero-top-row {
+                grid-template-columns: 72px 1fr 72px;
+                gap: 8px;
+            }
+
+            .hero-logo-left, .hero-logo-right { min-width: 72px; }
+
+            .logo-ring { width: 66px; height: 66px; }
+
+            .logo-right-frame{
+                width: 66px;
+                height: 66px;
+                border-radius: 14px;
+                padding: 5px;
+            }
+
+            .hero-badge {
+                font-size: 10px;
+                padding: 4px 8px;
+                letter-spacing: 0.12em;
+            }
+
+            .hero-title {
+                font-size: 15px;
+                letter-spacing: 0.05em;
+            }
+
+            .hero-subtitle { font-size: 10px; }
+
+            .status-pill {
+                font-size: 10px;
+                padding: 4px 8px;
+            }
+
+            .hero-pill {
+                font-size: 10px;
+                padding: 4px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+    <!-- CABEÇALHO / IDENTIDADE VISUAL -->
+    <header class="hero-header">
+        <div class="hero-top-row">
+
+            <!-- LOGO ESQUERDA (logo.jpg) -->
+            <div class="hero-logo-left">
+                <div class="logo-ring">
+                    <div class="logo-inner">
+                        <img src="/static/logo.jpg" alt="Logo CEF 07">
+                    </div>
+                </div>
+            </div>
+
+            <!-- TEXTOS DO CABEÇALHO -->
+            <div class="hero-text">
+                <div class="hero-badge">
+                    <i class="fas fa-school"></i>
+                    Comunidade Escolar CEF 07
+                </div>
+                <div class="hero-title">
+                    De Olho na Escola <span>CEF 07</span>
+                </div>
+                <div class="hero-subtitle">
+                    CENTRO DE ENSINO FUNDAMENTAL 07 – SOBRADINHO II
+                </div>
+
+                <div class="status-pill">
+                    <i class="fas fa-circle"></i> Sistema em funcionamento
+                </div>
+            </div>
+
+            <!-- LOGO DIREITA (logo1.PNG) -->
+            <div class="hero-logo-right">
+                <div class="logo-right-frame">
+                    <img src="/static/logo1.PNG" alt="Logo 2 - CEF 07">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="hero-pills-row">
+            <span class="hero-pill"><i class="fas fa-bell"></i> Ocorrências pedagógicas</span>
+            <span class="hero-pill"><i class="fas fa-book-open"></i> Planejamentos e registros</span>
+            <span class="hero-pill"><i class="fas fa-user-friends"></i> Famílias conectadas</span>
+            <span class="hero-pill"><i class="fas fa-chart-line"></i> Acompanhamento contínuo</span>
+        </div>
+    </header>
+
+    <!-- BLOCO PRINCIPAL -->
+    <main class="main-card">
+        <div class="intro-text">
+            Este ambiente digital foi criado para apoiar a <strong>organização pedagógica</strong> da escola
+            e fortalecer a <strong>parceria com as famílias</strong>, garantindo transparência e acompanhamento
+            próximo da vida escolar dos estudantes.
+        </div>
+
+        <div class="areas-wrapper">
+            <!-- ÁREA DA ESCOLA -->
+            <section class="area-block">
+                <div class="area-header">
+                    <div class="area-title">
+                        <i class="fas fa-chalkboard-teacher" style="color: var(--area-escola);"></i>
+                        Área da escola
+                    </div>
+                    <span class="tag-escola">Gestão pedagógica</span>
+                </div>
+                <p class="area-description">
+                    Acesso exclusivo para <strong>Direção, Coordenação, Professores</strong> e gestão da
+                    <strong>Biblioteca Escolar</strong>. Aqui são organizadas ocorrências pedagógicas, planejamentos,
+                    acompanhamentos e registros internos do CEF 07.
+                </p>
+                <div class="btn-row">
+                    <a href="/login" class="btn btn-escola">
+                        <i class="fas fa-user-tie"></i>
+                        Direção / Coordenação / Professor
+                    </a>
+                    <a href="{{ url_for('biblioteca.login_biblioteca') }}" class="btn btn-biblioteca">
+                        <i class="fas fa-book-open"></i>
+                        Biblioteca – CEF 07
+                    </a>
+                </div>
+            </section>
+
+            <!-- ÁREA DO RESPONSÁVEL -->
+            <section class="area-block">
+                <div class="area-header">
+                    <div class="area-title">
+                        <i class="fas fa-users" style="color: var(--area-resp);"></i>
+                        Área do responsável
+                    </div>
+                    <span class="tag-responsavel">Famílias</span>
+                </div>
+                <p class="area-description">
+                    Espaço dedicado às famílias para acompanhar <strong>planejamentos, avaliações, ocorrências,
+                    recados</strong> e o histórico de <strong>empréstimos da biblioteca</strong> do(a) estudante,
+                    mantendo um diálogo constante com a escola.
+                </p>
+                <div class="btn-row">
+                    <a href="/login_responsavel" class="btn btn-responsavel">
+                        <i class="fas fa-user-shield"></i>
+                        Entrar como responsável
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        {% if recados %}
+        <section class="recados-wrapper">
+            <div class="recados-header">
+                <h2><i class="fas fa-bullhorn"></i> Avisos da gestão</h2>
+                <span class="recados-tag">Comunicados importantes</span>
+            </div>
+            <div class="recados-lista">
+                {% for recado in recados %}
+                    <div class="recado-item">
+                        <strong>Aviso {{ loop.index }}</strong>
+                        {{ recado.conteudo }}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="footer">
+        <span>Desenvolvido por <strong>Wellton Sávio Morais Moura</strong></span>
+        <span>Centro de Ensino Fundamental 07 de Sobradinho II – SEE/DF</span>
+        <span>Contato: saviomtm@gmail.com</span>
+    </footer>
+</div>
+</body>
+</html>

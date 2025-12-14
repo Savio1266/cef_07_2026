@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recados por Aluno – Professor</title>
+
+  <!-- CSS global (se você usa) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+  <style>
+    :root{
+      --bg1:#eef6ff;
+      --bg2:#f7f7fb;
+
+      --card:#ffffff;
+      --border:#e5e7eb;
+      --shadow: 0 12px 30px rgba(15,23,42,.10);
+
+      --text:#0f172a;
+      --muted:#64748b;
+
+      --primary:#0ea5e9;
+      --primary2:#2563eb;
+
+      --row:#f8fafc;
+      --row2:#ffffff;
+
+      --ok-bg:#eafaf0;
+      --ok-bd:#86efac;
+      --ok-tx:#166534;
+
+      --no-bg:#fff1f2;
+      --no-bd:#fecdd3;
+      --no-tx:#9f1239;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(900px 520px at 10% 10%, rgba(14,165,233,.18), transparent 55%),
+        radial-gradient(760px 420px at 90% 16%, rgba(37,99,235,.12), transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 22px 14px 40px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .title{
+      display:flex;
+      gap: 12px;
+      align-items:center;
+    }
+
+    .badge{
+      width:44px;height:44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(14,165,233,.16), rgba(37,99,235,.12));
+      border:1px solid var(--border);
+      display:flex;align-items:center;justify-content:center;
+      color: #0b4a6b;
+      box-shadow: var(--shadow);
+    }
+
+    h1{
+      margin:0;
+      font-size: 20px;
+      letter-spacing:.2px;
+      color: var(--text);
+    }
+
+    .subtitle{
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn{
+      appearance:none;
+      border:1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-decoration:none;
+      display:inline-flex;
+      gap: 8px;
+      align-items:center;
+      font-weight: 800;
+      font-size: 13px;
+      transition: .15s ease;
+      box-shadow: 0 6px 18px rgba(15,23,42,.06);
+      white-space: nowrap;
+    }
+    .btn:hover{transform: translateY(-1px); border-color: #cbd5e1}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(14,165,233,.18), rgba(37,99,235,.14));
+      border-color: rgba(14,165,233,.30);
+      color: #0b4a6b;
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .filters{
+      display:grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items:end;
+    }
+    @media (max-width: 900px){
+      .filters{grid-template-columns: 1fr;}
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    select{
+      width:100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      outline:none;
+      font-size: 13px;
+    }
+    select:focus{
+      border-color: rgba(14,165,233,.55);
+      box-shadow: 0 0 0 4px rgba(14,165,233,.12);
+    }
+
+    .btn-row{
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+      align-items:center;
+    }
+
+    .flash{
+      margin: 14px 0 0;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .table-wrap{
+      margin-top: 14px;
+      overflow:auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      font-size: 13px;
+    }
+
+    th, td{
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th{
+      text-align:left;
+      color: #0f172a;
+      font-size: 12px;
+      letter-spacing: .25px;
+      background: linear-gradient(135deg, rgba(14,165,233,.16), rgba(37,99,235,.12));
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-weight: 900;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:nth-child(even) td{background: var(--row);}
+    tr:nth-child(odd) td{background: var(--row2);}
+    tr:hover td{background: #eef6ff;}
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      background: #f1f5f9;
+      color: var(--text);
+    }
+    .pill.ok{
+      border-color: var(--ok-bd);
+      background: var(--ok-bg);
+      color: var(--ok-tx);
+    }
+    .pill.no{
+      border-color: var(--no-bd);
+      background: var(--no-bg);
+      color: var(--no-tx);
+    }
+
+    .muted{color: var(--muted); font-size: 13px}
+
+    .content{
+      color: var(--text);
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+
+    .empty{
+      padding: 18px;
+      color: var(--muted);
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <div class="topbar">
+      <div class="title">
+        <div class="badge"><i class="fa-solid fa-envelope-open-text"></i></div>
+        <div>
+          <h1>Recados por Aluno</h1>
+          <div class="subtitle">Visualize os recados enviados e se já foram visualizados pelo responsável.</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn primary" href="{{ url_for('registrar_recado_aluno') }}">
+          <i class="fa-solid fa-plus"></i> Registrar recado
+        </a>
+        <a class="btn" href="{{ url_for('dashboard_professor') }}">
+          <i class="fa-solid fa-arrow-left"></i> Voltar
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <form method="GET" action="{{ url_for('listar_recados_aluno') }}">
+        <div class="filters">
+          <div>
+            <label for="turma_id"><i class="fa-solid fa-people-group"></i> Turma</label>
+            <select id="turma_id" name="turma_id" onchange="this.form.submit()">
+              <option value="">Todas as turmas</option>
+              {% for t in turmas %}
+                <option value="{{ t[0] if t is sequence else t.id }}"
+                        {% if turma_selecionada and (turma_selecionada|string) == ((t[0] if t is sequence else t.id)|string) %}selected{% endif %}>
+                  {{ (t[2] ~ ' - ' ~ t[1]) if (t is sequence and t|length >= 3) else (t.turno ~ ' - ' ~ t.nome if t.turno is defined else t.nome) }}
+                </option>
+              {% endfor %}
+            </select>
+            <div class="muted" style="margin-top:6px;">
+              Ao escolher a turma, a lista de alunos do filtro é carregada automaticamente.
+            </div>
+          </div>
+
+          <div>
+            <label for="aluno_id"><i class="fa-solid fa-user-graduate"></i> Aluno</label>
+            <select id="aluno_id" name="aluno_id">
+              <option value="">Todos os alunos</option>
+              {% for a in alunos %}
+                <option value="{{ a[0] if a is sequence else a.id }}"
+                        {% if aluno_selecionado and (aluno_selecionado|string) == ((a[0] if a is sequence else a.id)|string) %}selected{% endif %}>
+                  {{ a[1] if a is sequence else a.nome }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn" type="submit">
+              <i class="fa-solid fa-filter"></i> Filtrar
+            </button>
+            <a class="btn" href="{{ url_for('listar_recados_aluno') }}">
+              <i class="fa-solid fa-broom"></i> Limpar
+            </a>
+          </div>
+        </div>
+      </form>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          {% for msg in messages %}
+            <div class="flash"><i class="fa-solid fa-circle-info"></i> {{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="table-wrap">
+        {% if recados and recados|length > 0 %}
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 120px;">Data</th>
+                <th style="width: 160px;">Turma</th>
+                <th style="width: 220px;">Aluno</th>
+                <th style="width: 160px;">Status</th>
+                <th>Recado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in recados %}
+                <tr>
+                  <td class="muted">
+                    {{ r['data_criacao'] if r['data_criacao'] is defined else r[1] }}
+                  </td>
+                  <td>{{ r['turma_nome'] if r['turma_nome'] is defined else r[3] }}</td>
+                  <td>{{ r['aluno_nome'] if r['aluno_nome'] is defined else r[4] }}</td>
+
+                  {% set vis = (r['visualizado'] if r['visualizado'] is defined else r[2]) %}
+                  <td>
+                    {% if vis %}
+                      <span class="pill ok"><i class="fa-solid fa-check"></i> Visualizado</span>
+                    {% else %}
+                      <span class="pill no"><i class="fa-solid fa-eye-slash"></i> Não visualizado</span>
+                    {% endif %}
+                  </td>
+
+                  <td class="content">
+                    {{ r['conteudo'] if r['conteudo'] is defined else r[5] }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="empty">
+            <i class="fa-regular fa-face-smile"></i>
+            Nenhum recado encontrado com os filtros selecionados.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

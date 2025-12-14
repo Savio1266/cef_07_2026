@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Professor - De Olho na Escola</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --azul-primario: #0d6efd;
+            --azul-escuro: #0b1220;
+            --cinza-fundo: #0b1726;
+            --cinza-card: #f9fafb;
+            --vermelho: #ef4444;
+            --cinza-texto: #4b5563;
+            --verde: #22c55e;
+            --roxo: #6f42c1;
+            --laranja: #fd7e14;
+            --cinza-botao: #6b7280;
+            --borda-suave: rgba(148,163,184,0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 16px;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(56,189,248,0.28), transparent 60%),
+                radial-gradient(circle at bottom right, rgba(79,70,229,0.32), transparent 55%),
+                var(--cinza-fundo);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1040px;
+            background: radial-gradient(circle at top, #ffffff 0%, #f9fafb 55%, #eef2ff 100%);
+            border-radius: 22px;
+            box-shadow:
+                0 18px 45px rgba(15,23,42,0.35),
+                0 0 0 1px rgba(148,163,184,0.25);
+            padding: 18px 22px 22px 22px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(30,64,175,0.95));
+            color: #e5e7eb;
+        }
+
+        .header-left-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .header-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow:
+                0 0 0 2px rgba(148,163,184,0.5),
+                0 10px 22px rgba(0,0,0,0.4);
+            flex-shrink: 0;
+            background: #020617;
+        }
+
+        .header-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .badge-funcao {
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #a5b4fc;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-funcao i {
+            font-size: 10px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 0;
+            color: #e5e7eb;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #cbd5f5;
+            margin: 0;
+        }
+
+        .user-info {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #e5e7eb;
+        }
+
+        .user-info strong {
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .header-right {
+            text-align: right;
+            font-size: 11px;
+            color: #e5e7eb;
+        }
+
+        .header-right span {
+            display: block;
+        }
+
+        .header-right .pill-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(15,118,110,0.12);
+            color: #6ee7b7;
+            font-size: 11px;
+        }
+
+        .header-right .pill-status i {
+            font-size: 10px;
+        }
+
+        .section-block {
+            margin-top: 16px;
+            padding: 12px 14px 14px 14px;
+            border-radius: 18px;
+            background: rgba(248,250,252,0.96);
+            border: 1px solid rgba(226,232,240,0.9);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            font-size: 14px;
+            color: var(--azul-primario);
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            color: #6b7280;
+            margin: 0 0 10px 0;
+        }
+
+        .section-tag {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #e0f2fe;
+            color: #0369a1;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .card-btn {
+            background: linear-gradient(135deg, #f9fafb, #eff6ff);
+            border-radius: 14px;
+            padding: 10px 11px 9px 11px;
+            border: 1px solid rgba(209,213,219,0.9);
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            transition:
+                box-shadow 0.18s ease,
+                transform 0.15s ease,
+                border-color 0.18s ease,
+                background 0.18s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            min-height: 84px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-btn::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(59,130,246,0.07), transparent 55%);
+            opacity: 0;
+            transition: opacity 0.18s ease;
+        }
+
+        .card-btn-inner {
+            position: relative;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .card-btn-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(15,23,42,0.22);
+        }
+
+        .card-btn-icon i {
+            font-size: 18px;
+        }
+
+        .card-btn-content {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .card-btn-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .card-btn-desc {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .card-btn-pill {
+            margin-top: 4px;
+            align-self: flex-start;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #e0edff;
+            color: #1d4ed8;
+        }
+
+        .card-btn:hover {
+            box-shadow: 0 12px 26px rgba(15,23,42,0.22);
+            transform: translateY(-2px);
+            border-color: rgba(148,163,184,0.9);
+            background: linear-gradient(135deg, #ffffff, #e5edff);
+        }
+
+        .card-btn:hover::after {
+            opacity: 1;
+        }
+
+        .ico-blue { color: var(--azul-primario); }
+        .ico-green { color: var(--verde); }
+        .ico-red { color: var(--vermelho); }
+        .ico-purple { color: var(--roxo); }
+        .ico-orange { color: var(--laranja); }
+        .ico-gray { color: var(--cinza-botao); }
+
+        footer {
+            margin-top: 18px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(148,163,184,0.5);
+            text-align: right;
+            color: #6b7280;
+            font-size: 11px;
+        }
+
+        #modal-moderador {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15,23,42,0.70);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+
+        #modal-moderador .modal-content {
+            background: #f9fafb;
+            padding: 18px 18px 14px 18px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 340px;
+            box-shadow:
+                0 18px 40px rgba(15,23,42,0.55),
+                0 0 0 1px rgba(148,163,184,0.4);
+            color: #111827;
+            text-align: center;
+        }
+
+        #modal-moderador h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 17px;
+            color: #0f172a;
+        }
+
+        #modal-moderador p {
+            font-size: 13px;
+            margin-bottom: 12px;
+            color: #4b5563;
+        }
+
+        #modal-moderador input[type="password"] {
+            width: 100%;
+            padding: 9px;
+            margin-bottom: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #ffffff;
+        }
+
+        #modal-moderador input[type="password"]:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px rgba(37,99,235,0.4);
+        }
+
+        .btn-modal {
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+            padding: 8px 14px;
+            margin: 0 5px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: var(--azul-primario);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        @media (max-width: 840px) {
+            .container {
+                padding: 16px 14px 18px 14px;
+                border-radius: 18px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                text-align: left;
+            }
+
+            .header-right {
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 8px;
+            }
+
+            .header-left-wrapper {
+                align-items: flex-start;
+            }
+
+            .header-logo {
+                width: 60px;
+                height: 60px;
+                border-radius: 18px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .grid {
+                gap: 8px;
+            }
+
+            .card-btn {
+                min-height: 0;
+            }
+
+            footer {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div class="header-left-wrapper">
+            <div class="header-logo">
+                <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo CEF 07">
+            </div>
+
+            <div class="header-left">
+                <div class="badge-funcao">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    Área do Professor
+                </div>
+                <h1>Painel do Professor</h1>
+                <p class="subtitle">De Olho na Escola - CEF 07</p>
+                <div class="user-info">
+                    Usuário logado: <strong>{{ usuario }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <span>Organize seu planejamento,</span>
+            <span>registros e comunicação com a turma.</span>
+            <div class="pill-status">
+                <i class="fas fa-circle"></i>
+                Painel ativo
+            </div>
+        </div>
+    </div>
+
+    <!-- PLANEJAMENTO E AVALIAÇÕES -->
+    <div class="section-block">
+        <div class="section-header">
+            <div class="section-title">
+                <i class="fas fa-calendar-day"></i>
+                Planejamento e avaliações
+            </div>
+            <span class="section-tag">Rotina pedagógica</span>
+        </div>
+        <p class="section-subtitle">
+            Registre o que será trabalhado com a turma e os conteúdos cobrados em cada bimestre.
+        </p>
+        <div class="grid">
+            <a href="{{ url_for('registrar_planejamento') }}" class="card-btn">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-blue">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Registrar Planejamento
+                        </div>
+                        <div class="card-btn-desc">
+                            Planejamento bimestral ou mensal, por disciplina e turma.
+                        </div>
+                        <span class="card-btn-pill">Novo registro</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ url_for('listar_planejamentos_professor') }}" class="card-btn">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-green">
+                        <i class="fas fa-list-alt"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Meus Planejamentos
+                        </div>
+                        <div class="card-btn-desc">
+                            Visualize, confira e acompanhe os planejamentos enviados.
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ url_for('registrar_avaliacao_bimestral') }}" class="card-btn">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-purple">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Registrar Conteúdos das Avaliações
+                        </div>
+                        <div class="card-btn-desc">
+                            Informe data, tipo de avaliação e conteúdos cobrados.
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ url_for('listar_avaliacoes_professor') }}" class="card-btn">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-orange">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Minhas Avaliações Bimestrais
+                        </div>
+                        <div class="card-btn-desc">
+                            Consulte todas as avaliações e seus conteúdos por turma.
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- OCORRÊNCIAS, RECADOS E ATESTADOS -->
+    <div class="section-block">
+        <div class="section-header">
+            <div class="section-title">
+                <i class="fas fa-bell"></i>
+                Ocorrências e comunicação interna
+            </div>
+            <span class="section-tag">Gestão da turma</span>
+        </div>
+        <p class="section-subtitle">
+            Registre situações disciplinares, envie recados à gestão e acompanhe os atestados dos estudantes.
+        </p>
+        <div class="grid">
+            <a href="{{ url_for('registrar_ocorrencia') }}" class="card-btn">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Registrar Ocorrência
+                        </div>
+                        <div class="card-btn-desc">
+                            Registre fatos relevantes envolvendo estudantes e turmas.
+                        </div>
+                        <span class="card-btn-pill">Registro disciplinar</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ url_for('visualizar_ocorrencias') }}" class="card-btn">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-green">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Visualizar Ocorrências
+                        </div>
+                        <div class="card-btn-desc">
+                            Consulte as ocorrências já registradas por você.
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#" class="card-btn" onclick="abrirModal('registrar')">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-blue">
+                        <i class="fas fa-pen"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Recado à Direção / Supervisão / Coordenação
+                        </div>
+                        <div class="card-btn-desc">
+                            Envie recados internos para a equipe gestora da escola.
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#" class="card-btn" onclick="abrirModal('visualizar')">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-blue">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Visualizar Recados Enviados
+                        </div>
+                        <div class="card-btn-desc">
+                            Consulte recados já encaminhados à gestão.
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="#" class="card-btn" onclick="abrirModal('gerar_pdf')">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-gray">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Gerar Relatório em PDF
+                        </div>
+                        <div class="card-btn-desc">
+                            Emissão de relatórios específicos mediante autorização.
+                        </div>
+                        <span class="card-btn-pill">Acesso restrito</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Único card de atestados -->
+            <a href="{{ url_for('atestados_professor') }}" class="card-btn">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-purple">
+                        <i class="fas fa-file-medical"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Atestados dos Estudantes
+                        </div>
+                        <div class="card-btn-desc">
+                            Consulte os atestados registrados para as suas turmas,
+                            com filtros por turma, aluno, ano e bimestre.
+                        </div>
+                        <span class="card-btn-pill">Consulta com filtros</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ url_for('logout') }}" class="card-btn">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-red">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Sair do Sistema
+                        </div>
+                        <div class="card-btn-desc">
+                            Encerra sua sessão com segurança.
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- RECADOS POR ALUNO -->
+    <div class="section-block">
+        <div class="section-header">
+            <div class="section-title">
+                <i class="fas fa-user-graduate"></i>
+                Recados por aluno
+            </div>
+            <span class="section-tag">Acompanhamento individual</span>
+        </div>
+        <p class="section-subtitle">
+            Registre orientações específicas para cada estudante e acompanhe o histórico.
+        </p>
+        <div class="grid">
+            <a href="{{ url_for('registrar_recado_aluno') }}" class="card-btn">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-blue">
+                        <i class="fas fa-comment-medical"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Registrar Recado para Aluno
+                        </div>
+                        <div class="card-btn-desc">
+                            Mensagens direcionadas ao estudante e aos responsáveis.
+                        </div>
+                        <span class="card-btn-pill">Comunicação pedagógica</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ url_for('listar_recados_aluno') }}" class="card-btn">
+                <div class="card-btn-inner">
+                    <div class="card-btn-icon ico-green">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="card-btn-content">
+                        <div class="card-btn-title">
+                            Meus Recados por Aluno
+                        </div>
+                        <div class="card-btn-desc">
+                            Consulte o histórico de recados já registrados.
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div id="modal-moderador">
+        <div class="modal-content">
+            <h3>Autenticação necessária</h3>
+            <p>Para acessar esta função, informe a senha do moderador:</p>
+            <form id="form-autenticacao" method="POST" action="{{ url_for('verificar_senha') }}">
+                <input type="hidden" id="destino" name="destino" value="">
+                <input type="password" name="senha" placeholder="Senha do moderador" required>
+                <div>
+                    <button type="submit" class="btn-modal btn-primary">Confirmar</button>
+                    <button type="button" class="btn-modal btn-secondary" onclick="fecharModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        Organização do trabalho docente integrada ao planejamento e às avaliações bimestrais.
+    </footer>
+</div>
+
+<script>
+    function abrirModal(destino) {
+        document.getElementById('destino').value = destino;
+        document.getElementById('modal-moderador').style.display = 'flex';
+    }
+
+    function fecharModal() {
+        document.getElementById('modal-moderador').style.display = 'none';
+    }
+</script>
+</body>
+</html>

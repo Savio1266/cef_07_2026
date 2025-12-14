@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsáveis Cadastrados</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px 25px;
+            width: 90%;
+            max-width: 850px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        h2 {
+            font-size: 24px;
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        th {
+            background: #007bff;
+            color: #fff;
+            text-align: center;
+        }
+
+        td {
+            text-align: center;
+        }
+
+        tr:hover {
+            background: #e9ecef;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            display: inline-block;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Responsáveis Cadastrados</h2>
+
+    <form action="{{ url_for('visualizar_responsaveis') }}" method="GET">
+        <label for="turma_id">Filtrar por Turma:</label>
+        <select id="turma_id" name="turma_id">
+            {% for turma in turmas %}
+                <option value="{{ turma[0] }}">{{ turma[1] }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Filtrar</button>
+    </form>
+
+    {% if responsaveis %}
+    <table>
+        <thead>
+        <tr>
+            <th>Responsável</th>
+            <th>WhatsApp</th>
+            <th>Aluno</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for r in responsaveis %}
+        <tr>
+            <td>{{ r[1] }}</td>
+            <td>{{ r[2] }}</td>
+            <td>{{ r[3] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="text-align:center;">Nenhum responsável encontrado.</p>
+    {% endif %}
+
+    <a href="{{ url_for('dashboard_moderador') }}" class="btn-secondary">Voltar</a>
+
+</div>
+
+</body>
+</html>

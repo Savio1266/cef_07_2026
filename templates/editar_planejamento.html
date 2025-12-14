@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Planejamento</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            width: 100%;
+            max-width: 980px;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px 18px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .info-item span.label {
+            font-weight: bold;
+            color: #0056b3;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .info-item span.value {
+            color: #333;
+        }
+
+        .info-item input,
+        .info-item select {
+            width: 100%;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            border: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        .box-title {
+            font-weight: bold;
+            color: #444;
+            margin-bottom: 6px;
+        }
+
+        .observacoes textarea {
+            width: 100%;
+            min-height: 80px;
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            padding: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        .turmas-lista {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            font-size: 13px;
+        }
+
+        .turma-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .turma-item input {
+            margin: 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 8px 7px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f1f3f5;
+            color: #444;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #fbfcff;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #6c757d;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: 0.3s;
+            margin-top: 18px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #565e64;
+        }
+
+        .btn-primary {
+            background: #007bff;
+        }
+
+        .btn-primary:hover {
+            background: #0062cc;
+        }
+
+        .buttons-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* Campos de edição dos itens */
+        .item-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            font-size: 13px;
+        }
+
+        .item-textarea {
+            width: 100%;
+            min-height: 50px;
+            box-sizing: border-box;
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            font-size: 13px;
+            resize: vertical;
+        }
+
+        @media (max-width: 720px) {
+            .buttons-row {
+                flex-direction: column;
+            }
+            .btn, .btn-primary {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Editar Planejamento</h2>
+
+    <form method="POST" action="{{ url_for('atualizar_planejamento', planejamento_id=planejamento.id) }}">
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="label">Disciplina</span>
+                <input type="text" name="disciplina" value="{{ planejamento.disciplina }}" required>
+            </div>
+            <div class="info-item">
+                <span class="label">Ano letivo</span>
+                <input type="number" name="ano_letivo" value="{{ planejamento.ano }}" required>
+            </div>
+            <div class="info-item">
+                <span class="label">Bimestre</span>
+                <select name="bimestre" required>
+                    {% for b in [1,2,3,4] %}
+                        <option value="{{ b }}" {% if planejamento.bimestre == b %}selected{% endif %}>
+                            {{ b }}º bimestre
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="info-item">
+                <span class="label">Professor (não editável)</span>
+                <span class="value">{{ planejamento.professor_login }}</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Criado em</span>
+                <span class="value">{{ planejamento.criado_em }}</span>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-title">Turmas vinculadas</div>
+            {% if turmas %}
+                <div class="turmas-lista">
+                    {% for t in turmas %}
+                        <label class="turma-item">
+                            <input
+                                type="checkbox"
+                                name="turmas[]"
+                                value="{{ t.id }}"
+                                {% if t.id in turmas_ids %}checked{% endif %}
+                            >
+                            <span>{{ t.nome }} ({{ t.turno }})</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                <div class="hint">Marque ou desmarque as turmas que devem estar associadas a este planejamento.</div>
+            {% else %}
+                Nenhuma turma cadastrada ou vinculada.
+            {% endif %}
+        </div>
+
+        <div class="box">
+            <div class="box-title">Observações gerais</div>
+            <div class="observacoes">
+                <textarea name="observacoes_gerais" placeholder="Registre observações gerais sobre este planejamento...">{% if planejamento.observacoes %}{{ planejamento.observacoes }}{% endif %}</textarea>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-title">Itens do planejamento</div>
+            <div class="table-wrapper">
+                {% if itens and itens|length > 0 %}
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Conteúdos / Objetivos</th>
+                            <th>Período<br><span class="hint">Ex.: 01/03/2025 a 15/03/2025</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in itens %}
+                            <tr>
+                                <td>
+                                    {{ loop.index }}
+                                    <!-- ID oculto dentro da MESMA célula -->
+                                    <input type="hidden" name="item_ids[]" value="{{ item.id }}">
+                                </td>
+
+                                <td>
+                                    <textarea
+                                        name="conteudos[]"
+                                        class="item-textarea"
+                                        required
+                                    >{{ item.conteudo }}</textarea>
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="text"
+                                        name="periodos[]"
+                                        class="item-input"
+                                        value="{% if item.data_inicio or item.data_fim %}{{ item.data_inicio }}{% if item.data_fim %} a {{ item.data_fim }}{% endif %}{% endif %}"
+                                        placeholder="Data início a data fim"
+                                    >
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>Nenhum item detalhado foi registrado para este planejamento.</p>
+                {% endif %}
+            </div>
+            <div class="hint">
+                Você pode ajustar o conteúdo e o período de cada item.
+                Use o formato: <strong>data início a data fim</strong>.
+            </div>
+        </div>
+
+        <div class="buttons-row">
+            <a href="{{ url_for('listar_planejamentos_professor') }}" class="btn">⬅ Voltar para meus planejamentos</a>
+            <button type="submit" class="btn btn-primary">💾 Salvar alterações</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
