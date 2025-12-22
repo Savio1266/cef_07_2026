@@ -1,260 +1,293 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerar PDF</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        .container {
-            background-color: #ffffff;
-            padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            text-align: left;
-            width: 90%;
-            max-width: 520px;
-        }
-        h1 {
-            font-size: 24px;
-            color: #333;
-            margin-bottom: 1.2rem;
-            text-align: center;
-        }
-        form {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-        }
-        label {
-            font-size: 15px;
-            color: #555;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        input[type="checkbox"] {
-            margin: 0;
-            transform: scale(1.05);
-        }
-        .bimestre-field,
-        .atestados-field {
-            margin-top: 1rem;
-            padding-top: 0.8rem;
-            border-top: 1px solid #e2e8f0;
-        }
-        .bimestre-field label,
-        .atestados-field label {
-            font-weight: bold;
-            font-size: 14px;
-            color: #444;
-        }
-        .bimestre-field select,
-        .atestados-field select {
-            width: 100%;
-            padding: 0.4rem;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-            font-size: 14px;
-            margin-top: 0.3rem;
-        }
-        .bimestre-field small,
-        .atestados-field small {
-            display: block;
-            margin-top: 0.3rem;
-            font-size: 12px;
-            color: #777;
-        }
-        button {
-            background-color: #4CAF50;
-            color: white;
-            padding: 0.8rem 1.2rem;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background-color 0.3s;
-            margin-top: 1.5rem;
-            width: 100%;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-        .back-button {
-            background-color: #007BFF;
-            color: white;
-            text-decoration: none;
-            display: inline-block;
-            margin-top: 0.8rem;
-            padding: 0.7rem 1rem;
-            border-radius: 4px;
-            font-size: 14px;
-            transition: background-color 0.3s;
-        }
-        .back-button:hover {
-            background-color: #0056b3;
-        }
-        #mensagem {
-            color: red;
-            margin-top: 0.8rem;
-            font-size: 13px;
-        }
-        .info {
-            font-size: 13px;
-            color: #777;
-            margin-top: 1rem;
-        }
-        @media (max-width: 600px) {
-            body {
-                height: auto;
-                padding: 1rem;
-                align-items: flex-start;
-            }
-            .container {
-                padding: 1.2rem;
-                width: 100%;
-                max-width: 100%;
-            }
-            h1 {
-                font-size: 20px;
-            }
-            label {
-                font-size: 14px;
-            }
-            button {
-                font-size: 14px;
-                padding: 0.6rem 1rem;
-            }
-            .back-button {
-                font-size: 13px;
-                padding: 0.6rem 0.8rem;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerar PDF</title>
+
+  <style>
+    :root{
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+
+      --primary: #16a34a;
+      --primary-hover: #15803d;
+
+      --secondary: #2563eb;
+      --secondary-hover: #1d4ed8;
+
+      --shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+    }
+
+    *{ box-sizing: border-box; }
+
+    body{
+      font-family: Arial, sans-serif;
+      background-color: var(--bg);
+      margin: 0;
+
+      /* ✅ IMPORTANTE: não usar 100vh + center */
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+
+      /* ✅ dá respiro no topo para não “comer” cabeçalho */
+      padding: 18px 14px 28px 14px;
+
+      /* ✅ rolagem natural */
+      overflow-y: auto;
+    }
+
+    .container{
+      background-color: var(--card);
+      padding: 1.6rem 1.6rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 640px;
+
+      /* ✅ garante espaço no topo mesmo com zoom */
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    h1{
+      font-size: 22px;
+      color: var(--text);
+      margin: 0 0 1.1rem 0;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    form{
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .section-title{
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+      font-weight: bold;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    label{
+      font-size: 14px;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      transition: background-color .15s ease;
+    }
+
+    label:hover{
+      background: rgba(37, 99, 235, 0.06);
+    }
+
+    input[type="checkbox"]{
+      margin: 0;
+      transform: scale(1.05);
+      accent-color: var(--secondary);
+    }
+
+    .block{
+      margin-top: 0.8rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .block label{
+      font-weight: bold;
+      font-size: 13px;
+      color: #475569;
+      background: transparent;
+      padding: 0;
+    }
+
+    select{
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      margin-top: 0.4rem;
+      outline: none;
+      background: #fff;
+    }
+
+    select:focus{
+      border-color: rgba(37,99,235,.55);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    small{
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    button{
+      background-color: var(--primary);
+      color: white;
+      padding: 0.95rem 1.2rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.2s;
+      margin-top: 1.1rem;
+      width: 100%;
+      font-weight: 700;
+    }
+
+    button:hover{
+      background-color: var(--primary-hover);
+    }
+
+    .back-button{
+      background-color: var(--secondary);
+      color: white;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 0.9rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: background-color 0.2s;
+      text-align: center;
+    }
+
+    .back-button:hover{
+      background-color: var(--secondary-hover);
+    }
+
+    #mensagem{
+      color: #dc2626;
+      margin-top: 0.8rem;
+      font-size: 13px;
+    }
+
+    .info{
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 1rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 600px){
+      body{
+        padding: 12px 10px 18px 10px;
+      }
+      .container{
+        padding: 1.1rem;
+        max-width: 100%;
+      }
+      h1{
+        font-size: 20px;
+      }
+      label{
+        font-size: 14px;
+      }
+      button{
+        font-size: 14px;
+        padding: 0.8rem 1rem;
+      }
+      .back-button{
+        font-size: 13px;
+        padding: 0.7rem 0.9rem;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div class="container">
+  <div class="container">
     <h1>Gerar PDF</h1>
 
     <form method="POST" action="{{ url_for('gerar_pdf') }}">
-        <!-- Checkboxes das seções -->
-        <label for="professores">
-            <input id="professores" type="checkbox" name="tabelas" value="professores">
-            Professores
-        </label>
-        <label for="turmas">
-            <input id="turmas" type="checkbox" name="tabelas" value="turmas">
-            Turmas
-        </label>
-        <label for="alunos">
-            <input id="alunos" type="checkbox" name="tabelas" value="alunos">
-            Alunos
-        </label>
-        <label for="ocorrencias">
-            <input id="ocorrencias" type="checkbox" name="tabelas" value="ocorrencias">
-            Ocorrências
-        </label>
-        <label for="responsaveis">
-            <input id="responsaveis" type="checkbox" name="tabelas" value="responsaveis">
-            Responsáveis
-        </label>
-        <label for="planejamentos">
-            <input id="planejamentos" type="checkbox" name="tabelas" value="planejamentos">
-            Planejamentos (Professores)
-        </label>
-        <label for="avaliacoes">
-            <input id="avaliacoes" type="checkbox" name="tabelas" value="avaliacoes">
-            Avaliações Bimestrais
-        </label>
-        <label for="atestados">
-            <input id="atestados" type="checkbox" name="tabelas" value="atestados">
-            Atestados de Estudantes
-        </label>
 
-        <!-- Filtro de bimestre para Planejamentos e Avaliações -->
-        <div class="bimestre-field">
-            <label for="bimestre_planejamento">
-                Bimestre (Planejamentos / Avaliações) – opcional
-            </label>
-            <select name="bimestre_planejamento" id="bimestre_planejamento">
-                <option value="">Todos os bimestres</option>
-                <option value="1">1º bimestre</option>
-                <option value="2">2º bimestre</option>
-                <option value="3">3º bimestre</option>
-                <option value="4">4º bimestre</option>
-            </select>
-            <small>Esse filtro será aplicado aos Planejamentos e às Avaliações Bimestrais.</small>
-        </div>
+      <!-- ✅ Seções -->
+      <div class="section-title">Selecione as seções do PDF</div>
 
-        <!-- Filtros específicos para Atestados -->
-        <div class="atestados-field">
-            <label for="bimestre_atestado">
-                Bimestre (Atestados) – opcional
-            </label>
-            <select name="bimestre_atestado" id="bimestre_atestado">
-                <option value="">Todos os bimestres</option>
-                <option value="1">1º bimestre</option>
-                <option value="2">2º bimestre</option>
-                <option value="3">3º bimestre</option>
-                <option value="4">4º bimestre</option>
-            </select>
-            <small>Se você marcar “Atestados”, esse filtro limita o relatório ao bimestre escolhido.</small>
+      <label><input type="checkbox" name="tabelas" value="professores"> Professores</label>
+      <label><input type="checkbox" name="tabelas" value="turmas"> Turmas</label>
+      <label><input type="checkbox" name="tabelas" value="alunos"> Alunos</label>
+      <label><input type="checkbox" name="tabelas" value="ocorrencias"> Ocorrências</label>
+      <label><input type="checkbox" name="tabelas" value="responsaveis"> Responsáveis</label>
+      <label><input type="checkbox" name="tabelas" value="planejamentos"> Planejamentos (Professores)</label>
+      <label><input type="checkbox" name="tabelas" value="avaliacoes"> Avaliações Bimestrais</label>
+      <label><input type="checkbox" name="tabelas" value="atestados"> Atestados de Estudantes</label>
 
-            <label for="turma_atestado" style="margin-top: 0.7rem;">
-                Turma (Atestados) – opcional
-            </label>
-            <select name="turma_atestado" id="turma_atestado">
-                <option value="">Todas as turmas</option>
-                {% if turmas %}
-                    {% for turma in turmas %}
-                        <option value="{{ turma['id'] }}">
-                            {{ turma['nome'] }} – {{ turma['turno'] }}
-                        </option>
-                    {% endfor %}
-                {% endif %}
-            </select>
-            <small>Se nenhuma turma for selecionada, serão considerados atestados de todas as turmas.</small>
-        </div>
+      <!-- ✅ Novos -->
+      <label><input type="checkbox" name="tabelas" value="atendimentos_gestao"> Atendimentos (Gestão / Responsáveis)</label>
+      <label><input type="checkbox" name="tabelas" value="soe_atendimentos"> Atendimentos (SOE)</label>
+      <label><input type="checkbox" name="tabelas" value="emprestimos_biblioteca"> Biblioteca (Empréstimos)</label>
 
-        <button type="submit">Gerar PDF</button>
-    </form>
+      <!-- ✅ Filtros -->
+      <div class="block">
+        <label for="bimestre_planejamento">Bimestre (Planejamentos / Avaliações) – opcional</label>
+        <select id="bimestre_planejamento" name="bimestre_planejamento">
+          <option value="">Todos os bimestres</option>
+          <option value="1">1º bimestre</option>
+          <option value="2">2º bimestre</option>
+          <option value="3">3º bimestre</option>
+          <option value="4">4º bimestre</option>
+        </select>
+        <small>Esse filtro será aplicado aos Planejamentos e às Avaliações Bimestrais.</small>
+      </div>
 
-    <p class="info">
+      <div class="block">
+        <label for="bimestre_atestado">Bimestre (Atestados) – opcional</label>
+        <select id="bimestre_atestado" name="bimestre_atestado">
+          <option value="">Todos os bimestres</option>
+          <option value="1">1º bimestre</option>
+          <option value="2">2º bimestre</option>
+          <option value="3">3º bimestre</option>
+          <option value="4">4º bimestre</option>
+        </select>
+        <small>Se você marcar “Atestados”, esse filtro limita o relatório ao bimestre escolhido.</small>
+
+        <div style="height: 10px;"></div>
+
+        <label for="turma_atestado">Turma (Atestados) – opcional</label>
+        <select id="turma_atestado" name="turma_atestado">
+          <option value="">Todas as turmas</option>
+          {% for t in turmas %}
+            <option value="{{ t.id }}">{{ t.nome }} ({{ t.turno }})</option>
+          {% endfor %}
+        </select>
+        <small>Se nenhuma turma for selecionada, serão considerados atestados de todas as turmas.</small>
+      </div>
+
+      <button type="submit">Gerar PDF</button>
+
+      <a class="back-button" href="{{ url_for('dashboard_moderador') }}">Voltar</a>
+
+      <div id="mensagem">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {{ messages[0] }}
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <div class="info">
         Os dados serão organizados em seções no PDF, de acordo com as opções marcadas.
-    </p>
+      </div>
 
-    <a href="{{ url_for('dashboard_moderador') }}" class="back-button">
-        Voltar ao Painel do Moderador
-    </a>
-
-    <div id="mensagem"></div>
-</div>
-
-<script>
-    // Garante que pelo menos 1 checkbox esteja marcado antes de enviar
-    const form = document.querySelector('form');
-    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-    const mensagem = document.getElementById('mensagem');
-
-    form.addEventListener('submit', function (e) {
-        let algumMarcado = false;
-        checkboxes.forEach(cb => {
-            if (cb.checked) algumMarcado = true;
-        });
-        if (!algumMarcado) {
-            e.preventDefault();
-            mensagem.textContent = "Selecione pelo menos uma opção para gerar o PDF.";
-        }
-    });
-</script>
+    </form>
+  </div>
 </body>
 </html>

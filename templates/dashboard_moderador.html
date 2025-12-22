@@ -1,914 +1,1304 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Direção / Coordenação</title>
-
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-
-    <style>
-        :root {
-            --azul-primario: #2563eb;
-            --azul-escuro: #1f2933;
-            --cinza-fundo: #f3f4f6;
-            --cinza-card: #ffffff;
-            --cinza-borda: #e5e7eb;
-            --cinza-texto: #4b5563;
-            --cinza-suave: #9ca3af;
-            --vermelho: #ef4444;
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            font-family: 'Arial', sans-serif;
-            margin: 0;
-            padding: 16px;
-            min-height: 100vh;
-            background: var(--cinza-fundo);
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1080px;
-            background: var(--cinza-card);
-            border-radius: 18px;
-            padding: 20px 22px 24px 22px;
-            box-shadow:
-                0 20px 45px rgba(15, 23, 42, 0.10),
-                0 1px 0 rgba(148, 163, 184, 0.35);
-            border: 1px solid #e5e7eb;
-        }
-
-        /* TOPO */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--cinza-borda);
-        }
-
-        .header-left {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .badge-funcao {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--cinza-suave);
-            background: #f3f4ff;
-            padding: 4px 10px;
-            border-radius: 999px;
-        }
-
-        .badge-funcao i { font-size: 11px; }
-
-        h1 {
-            font-size: 22px;
-            margin: 0;
-            color: var(--azul-escuro);
-        }
-
-        .subtitle {
-            font-size: 13px;
-            color: var(--cinza-texto);
-            margin: 2px 0 0 0;
-        }
-
-        .header-right {
-            text-align: right;
-            font-size: 11px;
-            color: var(--cinza-suave);
-        }
-
-        .header-right span { display: block; }
-
-        /* LINHA DE AÇÕES RÁPIDAS */
-        .quick-actions {
-            margin-top: 14px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
-        }
-
-        .qa-card {
-            background: #f9fafb;
-            border-radius: 12px;
-            padding: 10px 12px;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            border: 1px solid var(--cinza-borda);
-        }
-
-        .qa-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 999px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #e5edff;
-            color: var(--azul-primario);
-            flex-shrink: 0;
-        }
-
-        .qa-text {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            width: 100%;
-        }
-
-        .qa-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: #111827;
-        }
-
-        .qa-sub {
-            font-size: 11px;
-            color: var(--cinza-suave);
-        }
-
-        .qa-card a { align-self: flex-start; }
-
-        /* BOTÕES */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 7px 12px;
-            font-size: 12px;
-            border-radius: 999px;
-            border: none;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease, color 0.18s ease;
-        }
-
-        .btn i { font-size: 13px; }
-
-        .btn-primary {
-            background: var(--azul-primario);
-            color: #ffffff;
-            box-shadow: 0 8px 18px rgba(37,99,235,0.35);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 10px 22px rgba(37,99,235,0.45);
-        }
-
-        .btn-secondary {
-            background: #111827;
-            color: #ffffff;
-        }
-
-        .btn-secondary:hover { background: #020617; }
-
-        .btn-outline {
-            background: #ffffff;
-            color: var(--azul-primario);
-            border: 1px solid var(--azul-primario);
-        }
-
-        .btn-outline:hover { background: #eff6ff; }
-
-        .btn-danger {
-            background: var(--vermelho);
-            color: #ffffff;
-        }
-
-        .btn-danger:hover { background: #dc2626; }
-
-        /* SEÇÕES (ACORDEÃO) */
-        .sections {
-            margin-top: 18px;
-            display: grid;
-            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-            gap: 12px;
-        }
-
-        .section {
-            margin: 0;
-            border-radius: 14px;
-            background: #f9fafb;
-            border: 1px solid var(--cinza-borda);
-            overflow: hidden;
-        }
-
-        .section-header {
-            cursor: pointer;
-            padding: 9px 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            background: #f3f4f6;
-            transition: background 0.18s ease;
-        }
-
-        .section-header-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .section-header-left i { color: var(--azul-primario); }
-
-        .section-header-title {
-            font-size: 14px;
-            font-weight: 600;
-            color: #111827;
-        }
-
-        .section-header-sub {
-            font-size: 11px;
-            color: var(--cinza-suave);
-        }
-
-        .section-header-right i {
-            font-size: 14px;
-            color: var(--cinza-suave);
-            transition: transform 0.18s ease;
-        }
-
-        .section-header:hover { background: #e5e7eb; }
-
-        .section-header.active { background: #e0ecff; }
-
-        .section-header.active .section-header-right i { transform: rotate(180deg); }
-
-        .section-body {
-            display: none;
-            padding: 8px 10px 10px 10px;
-        }
-
-        .info-text {
-            font-size: 12px;
-            color: var(--cinza-texto);
-            margin: 0 0 8px 2px;
-        }
-
-        .scrollable-list {
-            max-height: 230px;
-            overflow-y: auto;
-            border-radius: 10px;
-            border: 1px solid var(--cinza-borda);
-            background: #ffffff;
-            padding: 6px;
-        }
-
-        .scrollable-list ul {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .scrollable-list li {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding: 7px 6px;
-            border-bottom: 1px solid var(--cinza-borda);
-            font-size: 13px;
-            color: var(--cinza-texto);
-        }
-
-        .scrollable-list li:last-child { border-bottom: none; }
-
-        .scrollable-list li span i {
-            margin-right: 4px;
-            color: var(--azul-primario);
-        }
-
-        .tag {
-            display: inline-block;
-            font-size: 11px;
-            padding: 2px 6px;
-            border-radius: 999px;
-            color: #fff;
-            margin-left: 6px;
-        }
-
-        .tag.aprovado { background: #22c55e; }
-        .tag.rejeitado { background: #ef4444; }
-
-        /* FORM SELETOR TURMA (ALUNOS) */
-        .turma-form {
-            margin-bottom: 8px;
-            font-size: 13px;
-        }
-
-        .turma-form label {
-            display: block;
-            margin-bottom: 4px;
-            color: #374151;
-        }
-
-        .turma-form select {
-            width: 100%;
-            padding: 6px 8px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            font-size: 13px;
-            background: #ffffff;
-        }
-
-        .turma-form select:focus {
-            outline: none;
-            border-color: var(--azul-primario);
-            box-shadow: 0 0 0 1px rgba(37,99,235,0.25);
-        }
-
-        /* LOGOUT + FOOTER */
-        .bottom-bar {
-            margin-top: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        footer {
-            font-size: 11px;
-            color: var(--cinza-suave);
-            text-align: right;
-            flex: 1;
-        }
-
-        @media (max-width: 900px) {
-            .sections { grid-template-columns: 1fr; }
-        }
-
-        @media (max-width: 768px) {
-            body { padding: 10px; }
-
-            .container {
-                padding: 16px 14px 18px 14px;
-                border-radius: 16px;
-            }
-
-            .header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .header-right { text-align: left; }
-
-            .quick-actions { grid-template-columns: 1fr 1fr; }
-
-            .scrollable-list li {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .bottom-bar {
-                flex-direction: column-reverse;
-                align-items: stretch;
-            }
-
-            .bottom-bar .btn-secondary {
-                width: 100%;
-                justify-content: center;
-            }
-
-            footer { text-align: left; }
-        }
-
-        @media (max-width: 520px) {
-            .quick-actions { grid-template-columns: 1fr; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Direção / Coordenação</title>
+
+  <!-- CSS do sistema (mantido) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <!-- Ícones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Fonte moderna -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+  <style>
+    :root{
+      /* === TEMA: meio-termo (mais claro, sem estourar) === */
+      --bg-0:#f2f6ff;
+      --bg-1:#eef2ff;
+      --bg-2:#f6f8ff;
+
+      --card: rgba(255,255,255,.88);
+      --card2: rgba(255,255,255,.78);
+      --border: rgba(15,23,42,.10);
+
+      --text:#0f172a;
+      --muted:#5b6b86;
+
+      --primary:#2563eb;
+      --primary2:#7c3aed;
+      --success:#16a34a;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+
+      --shadow: 0 18px 45px rgba(15,23,42,.10);
+      --shadow2: 0 10px 22px rgba(15,23,42,.08);
+      --radius: 20px;
+
+      --ring: 0 0 0 4px rgba(37,99,235,.14);
+    }
+
+    *{ box-sizing:border-box; }
+    html, body{ height:100%; }
+
+    body{
+      margin:0;
+      font-family: "Inter", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 12% 10%, rgba(37,99,235,.16), transparent 56%),
+        radial-gradient(900px 420px at 92% 16%, rgba(124,58,237,.12), transparent 56%),
+        radial-gradient(900px 520px at 50% 105%, rgba(22,163,74,.10), transparent 52%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1) 55%, var(--bg-2));
+      padding: 18px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    /* ===== CONTAINER ===== */
+    .container{
+      width:100%;
+      max-width: 1180px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.62));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .container::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(700px 260px at 14% 0%, rgba(37,99,235,.10), transparent 60%),
+        radial-gradient(680px 260px at 86% 0%, rgba(124,58,237,.09), transparent 60%);
+      pointer-events:none;
+      opacity:1;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar{
+      position:relative;
+      z-index:1;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.62));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      min-width:0;
+    }
+
+    .logo-wrap{
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(255,255,255,.92);
+      box-shadow: var(--shadow2);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      flex-shrink:0;
+    }
+
+    .logo-wrap img{
+      width:100%;
+      height:100%;
+      object-fit: contain;
+      padding: 7px;
+      display:block;
+    }
+
+    .brand-text{
+      display:flex;
+      flex-direction:column;
+      gap: 4px;
+      min-width:0;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      width: fit-content;
+      border: 1px solid rgba(37,99,235,.18);
+      background: rgba(37,99,235,.08);
+    }
+
+    .title{
+      margin:0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subtitle{
+      margin:0;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex-shrink:0;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+
+    .hint{
+      font-size: 11px;
+      color: var(--muted);
+      text-align:right;
+      line-height:1.25;
+      padding-right: 6px;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(255,255,255,.82);
+      box-shadow: var(--shadow2);
+      max-width: 340px;
+    }
+    .pill i{ color: var(--primary); }
+
+    .pill-greet{
+      border-color: rgba(37,99,235,.18);
+      background: rgba(37,99,235,.08);
+    }
+    .pill-greet b{ color: var(--text); font-weight: 800; }
+    .pill-greet span{
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ===== CONTEÚDO ===== */
+    .content{
+      position:relative;
+      z-index:1;
+      padding: 16px 18px 18px 18px;
+    }
+
+    /* Nota do topo */
+    .grid-head{
+      margin-top: 2px;
+      display:flex;
+      gap: 12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .page-note{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(15,23,42,.08);
+      background: rgba(255,255,255,.70);
+      box-shadow: var(--shadow2);
+      color: var(--text);
+      font-size: 12px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .page-note i{ color: var(--primary); }
+
+    /* ===== AÇÕES RÁPIDAS ===== */
+    .quick-actions{
+      margin-top: 12px;
+      display:grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .qa{
+      border-radius: 18px;
+      border: 1px solid rgba(15,23,42,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.70));
+      box-shadow: var(--shadow2);
+      padding: 12px;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      min-height: 138px;
+      position:relative;
+      overflow:hidden;
+      transition: transform .14s ease, border-color .14s ease, box-shadow .18s ease;
+    }
+
+    .qa::after{
+      content:"";
+      position:absolute;
+      inset:auto -46px -62px auto;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle at 30% 30%, rgba(37,99,235,.12), transparent 62%);
+      transform: rotate(16deg);
+      pointer-events:none;
+      opacity:.9;
+    }
+
+    .qa:hover{
+      transform: translateY(-2px);
+      border-color: rgba(37,99,235,.18);
+      box-shadow: 0 18px 38px rgba(15,23,42,.12);
+    }
+
+    .qa-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 10px;
+    }
+
+    .qa-ico{
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(37,99,235,.08);
+      box-shadow: 0 10px 20px rgba(15,23,42,.10);
+      color: var(--primary);
+    }
+    .qa-ico i{ font-size: 16px; }
+
+    .ico-blue{ background: rgba(37,99,235,.10); color: var(--primary); border-color: rgba(37,99,235,.16); }
+    .ico-green{ background: rgba(22,163,74,.10); color: var(--success); border-color: rgba(22,163,74,.16); }
+    .ico-purple{ background: rgba(124,58,237,.10); color: var(--primary2); border-color: rgba(124,58,237,.16); }
+    .ico-warn{ background: rgba(245,158,11,.10); color: #b45309; border-color: rgba(245,158,11,.16); }
+    .ico-rose{ background: rgba(239,68,68,.10); color: #b91c1c; border-color: rgba(239,68,68,.16); }
+
+    .qa-txt{
+      display:flex;
+      flex-direction:column;
+      gap: 3px;
+      min-width:0;
+      width:100%;
+    }
+
+    .qa-title{
+      margin:0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .qa-sub{
+      margin:0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    /* ===== BOTÕES ===== */
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      cursor:pointer;
+      text-decoration:none;
+      user-select:none;
+      transition: transform .12s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+      width: fit-content;
+      font-weight: 700;
+    }
+    .btn i{ font-size: 13px; }
+    .btn-full{ width:100%; }
+
+    .btn:focus{ outline:none; box-shadow: var(--ring); }
+
+    .btn-primary{
+      color:#fff;
+      background: linear-gradient(135deg, rgba(37,99,235,1), rgba(124,58,237,.95));
+      box-shadow: 0 14px 26px rgba(37,99,235,.18);
+      border-color: rgba(37,99,235,.18);
+    }
+    .btn-primary:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 18px 32px rgba(37,99,235,.22);
+    }
+
+    .btn-soft{
+      color: var(--primary);
+      background: rgba(37,99,235,.10);
+      border-color: rgba(37,99,235,.18);
+    }
+    .btn-soft:hover{
+      transform: translateY(-1px);
+      background: rgba(37,99,235,.14);
+      box-shadow: 0 14px 26px rgba(15,23,42,.10);
+    }
+
+    .btn-neutral{
+      color: #0b1220;
+      background: rgba(15,23,42,.06);
+      border-color: rgba(15,23,42,.10);
+    }
+    .btn-neutral:hover{
+      transform: translateY(-1px);
+      background: rgba(15,23,42,.09);
+      box-shadow: 0 14px 26px rgba(15,23,42,.10);
+    }
+
+    .btn-danger{
+      color: #b91c1c;
+      background: rgba(239,68,68,.10);
+      border-color: rgba(239,68,68,.18);
+    }
+    .btn-danger:hover{
+      transform: translateY(-1px);
+      background: rgba(239,68,68,.16);
+      box-shadow: 0 14px 26px rgba(15,23,42,.10);
+    }
+
+    /* ===== SEÇÕES (ACORDEÃO) ===== */
+    .sections{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .section{
+      border-radius: 18px;
+      overflow:hidden;
+      border: 1px solid rgba(15,23,42,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.70));
+      box-shadow: var(--shadow2);
+    }
+
+    .section-header{
+      cursor:pointer;
+      padding: 12px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,.90), rgba(255,255,255,.70));
+      transition: background .18s ease;
+    }
+
+    .section-header:hover{ background: rgba(37,99,235,.06); }
+    .section-header.active{ background: rgba(37,99,235,.08); }
+
+    .sh-left{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width:0;
+    }
+
+    .sh-icon{
+      width: 38px;
+      height: 38px;
+      border-radius: 16px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(37,99,235,.08);
+      box-shadow: 0 10px 20px rgba(15,23,42,.08);
+      color: var(--primary);
+    }
+
+    .sh-text{
+      display:flex;
+      flex-direction:column;
+      gap: 2px;
+      min-width:0;
+    }
+
+    .sh-title{
+      margin:0;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .sh-sub{
+      margin:0;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sh-right i{
+      color: var(--muted);
+      transition: transform .18s ease;
+    }
+    .section-header.active .sh-right i{ transform: rotate(180deg); }
+
+    .section-body{
+      display:none;
+      padding: 12px;
+      border-top: 1px solid rgba(15,23,42,.08);
+      background: rgba(255,255,255,.70);
+    }
+
+    .info-text{
+      margin: 0 0 10px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .scrollable{
+      border: 1px solid rgba(15,23,42,.08);
+      border-radius: 16px;
+      background: rgba(255,255,255,.78);
+      padding: 8px;
+      max-height: 280px;
+      overflow:auto;
+    }
+
+    .list{
+      list-style:none;
+      margin:0;
+      padding:0;
+    }
+
+    .list li{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(15,23,42,.08);
+      font-size: 13px;
+    }
+    .list li:last-child{ border-bottom:none; }
+
+    .leftline{
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      min-width:0;
+    }
+    .leftline i{ color: var(--primary); }
+
+    .leftline span{
+      color: #0b1220;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag{
+      display:inline-block;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-left: 6px;
+      border: 1px solid transparent;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+    .tag.aprovado{
+      background: rgba(22,163,74,.12);
+      color: #0f6a2b;
+      border-color: rgba(22,163,74,.20);
+    }
+    .tag.rejeitado{
+      background: rgba(239,68,68,.12);
+      color: #991b1b;
+      border-color: rgba(239,68,68,.20);
+    }
+
+    /* FORM TURMA */
+    .turma-form{
+      display:flex;
+      flex-direction:column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .turma-form label{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .turma-form select{
+      width:100%;
+      padding: 11px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(15,23,42,.12);
+      background: rgba(255,255,255,.88);
+      color: var(--text);
+      font-size: 13px;
+      outline:none;
+    }
+    .turma-form select:focus{
+      border-color: rgba(37,99,235,.38);
+      box-shadow: var(--ring);
+    }
+
+    /* Footer */
+    .bottom{
+      position:relative;
+      z-index:1;
+      padding: 14px 18px 18px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      border-top: 1px solid rgba(15,23,42,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.66), rgba(255,255,255,.86));
+    }
+
+    footer{
+      font-size: 11px;
+      color: var(--muted);
+      text-align:right;
+      flex: 1;
+    }
+
+    /* scrollbar */
+    .scrollable::-webkit-scrollbar{ width: 10px; }
+    .scrollable::-webkit-scrollbar-thumb{
+      background: rgba(15,23,42,.18);
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,.62);
+    }
+    .scrollable::-webkit-scrollbar-track{ background: rgba(15,23,42,.06); }
+
+    /* Responsivo */
+    @media (max-width: 1200px){
+      .quick-actions{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px){
+      .sections{ grid-template-columns: 1fr; }
+      .hint{ text-align:left; }
+    }
+    @media (max-width: 760px){
+      body{ padding: 12px; }
+      .topbar{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+      .topbar-right{
+        width:100%;
+        justify-content:space-between;
+      }
+      .quick-actions{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .list li{ flex-direction:column; align-items:flex-start; }
+      footer{ text-align:left; }
+      .bottom{ flex-direction:column-reverse; align-items: stretch; }
+    }
+    @media (max-width: 520px){
+      .quick-actions{ grid-template-columns: 1fr; }
+      .pill{ max-width: 100%; }
+      .logo-wrap{ width: 54px; height: 54px; }
+    }
+  </style>
 </head>
+
 <body>
-<div class="container">
+  <div class="container">
 
-    <!-- TOPO -->
-    <div class="header">
-        <div class="header-left">
-            <div class="badge-funcao">
-                <i class="fas fa-shield-alt"></i>
-                Direção / Coordenação
-            </div>
-            <h1>Painel de Gestão Escolar</h1>
-            <p class="subtitle">
-                De Olho na Escola - CEF 07 • Supervisão integrada de turmas, professores e registros.
-            </p>
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-wrap" aria-label="Logo da escola">
+          <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo CEF 07">
         </div>
-        <div class="header-right">
-            <span>Ambiente restrito à equipe gestora</span>
-            <span>Use com responsabilidade.</span>
+
+        <div class="brand-text">
+          <div class="badge">
+            <i class="fas fa-shield-alt"></i>
+            Direção / Coordenação
+          </div>
+          <h1 class="title">Painel de Gestão Escolar</h1>
+          <p class="subtitle">De Olho na Escola - CEF 07 • Supervisão integrada de turmas, professores e registros.</p>
         </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="hint">
+          <div>Ambiente restrito à equipe gestora</div>
+          <div>Use com responsabilidade.</div>
+        </div>
+
+        <div class="pill pill-greet" title="Usuário logado">
+          <i class="fas fa-circle-user"></i>
+          <span>Olá, <b>{{ session.get('usuario', 'Gestor') }}</b></span>
+        </div>
+
+        <div class="pill" title="Acesso restrito">
+          <i class="fas fa-lock"></i>
+          <span style="font-size:12px;color:var(--muted);">Gestão</span>
+        </div>
+      </div>
     </div>
 
-    <!-- AÇÕES RÁPIDAS EM CARDS (SEM ATENDIMENTOS) -->
-    <div class="quick-actions">
-        <div class="qa-card">
-            <div class="qa-icon">
-                <i class="fas fa-school"></i>
+    <div class="content">
+
+      <div class="grid-head">
+        <div class="page-note">
+          <i class="fas fa-bolt"></i>
+          Acesso rápido às rotinas de gestão: cadastros, acompanhamento pedagógico, históricos e controle de acessos.
+        </div>
+      </div>
+
+      <!-- AÇÕES RÁPIDAS -->
+      <div class="quick-actions">
+
+        <div class="qa">
+          <div class="qa-top">
+            <div class="qa-ico ico-blue"><i class="fas fa-school"></i></div>
+            <div class="qa-txt">
+              <p class="qa-title">Turmas</p>
+              <p class="qa-sub">Cadastro e organização das turmas.</p>
             </div>
-            <div class="qa-text">
-                <div class="qa-title">Turmas</div>
-                <div class="qa-sub">Cadastro e organização das turmas da escola.</div>
-                <a href="{{ url_for('cadastrar_turma') }}" class="btn btn-outline">
-                    <i class="fas fa-plus"></i> Cadastrar turma
-                </a>
-            </div>
+          </div>
+          <a href="{{ url_for('cadastrar_turma') }}" class="btn btn-soft btn-full">
+            <i class="fas fa-plus"></i> Cadastrar turma
+          </a>
         </div>
 
-        <div class="qa-card">
-            <div class="qa-icon">
-                <i class="fas fa-user-graduate"></i>
+        <div class="qa">
+          <div class="qa-top">
+            <div class="qa-ico ico-green"><i class="fas fa-user-graduate"></i></div>
+            <div class="qa-txt">
+              <p class="qa-title">Alunos</p>
+              <p class="qa-sub">Registro de novos estudantes.</p>
             </div>
-            <div class="qa-text">
-                <div class="qa-title">Alunos</div>
-                <div class="qa-sub">Registro de novos estudantes na unidade.</div>
-                <a href="{{ url_for('cadastrar_aluno') }}" class="btn btn-outline">
-                    <i class="fas fa-user-plus"></i> Cadastrar aluno
-                </a>
-            </div>
+          </div>
+          <a href="{{ url_for('cadastrar_aluno') }}" class="btn btn-soft btn-full">
+            <i class="fas fa-user-plus"></i> Cadastrar aluno
+          </a>
         </div>
 
-        <div class="qa-card">
-            <div class="qa-icon">
-                <i class="fas fa-exclamation-triangle"></i>
+        <div class="qa">
+          <div class="qa-top">
+            <div class="qa-ico ico-purple"><i class="fa-solid fa-file-word"></i></div>
+            <div class="qa-txt">
+              <p class="qa-title">Conselho Coletivo</p>
+              <p class="qa-sub">Progresso por turma, consolidado e Word oficial.</p>
             </div>
-            <div class="qa-text">
-                <div class="qa-title">Ocorrências</div>
-                <div class="qa-sub">Consulta rápida dos registros disciplinares.</div>
-                <a href="{{ url_for('visualizar_ocorrencias') }}" class="btn btn-outline">
-                    <i class="fas fa-eye"></i> Ver ocorrências
-                </a>
-            </div>
+          </div>
+          <a href="{{ url_for('conselho.conselho_moderador') }}" class="btn btn-primary btn-full">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir Conselho
+          </a>
         </div>
 
-        <div class="qa-card">
-            <div class="qa-icon">
-                <i class="fas fa-users"></i>
+        <div class="qa">
+          <div class="qa-top">
+            <div class="qa-ico ico-warn"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="qa-txt">
+              <p class="qa-title">Ocorrências</p>
+              <p class="qa-sub">Consulta dos registros disciplinares.</p>
             </div>
-            <div class="qa-text">
-                <div class="qa-title">Responsáveis</div>
-                <div class="qa-sub">Visualização e acompanhamento das famílias.</div>
-                <a href="{{ url_for('visualizar_responsaveis') }}" class="btn btn-outline">
-                    <i class="fas fa-address-book"></i> Ver responsáveis
-                </a>
-            </div>
+          </div>
+          <a href="{{ url_for('visualizar_ocorrencias') }}" class="btn btn-neutral btn-full">
+            <i class="fas fa-eye"></i> Ver ocorrências
+          </a>
         </div>
 
-        <div class="qa-card">
-            <div class="qa-icon">
-                <i class="fas fa-file-pdf"></i>
+        <div class="qa">
+          <div class="qa-top">
+            <div class="qa-ico ico-blue"><i class="fas fa-users"></i></div>
+            <div class="qa-txt">
+              <p class="qa-title">Responsáveis</p>
+              <p class="qa-sub">Acompanhamento das famílias.</p>
             </div>
-            <div class="qa-text">
-                <div class="qa-title">Relatórios</div>
-                <div class="qa-sub">Emissão de relatórios administrativos.</div>
-                <a href="{{ url_for('gerar_pdf') }}" class="btn btn-outline">
-                    <i class="fas fa-download"></i> Gerar PDF
-                </a>
-            </div>
+          </div>
+          <a href="{{ url_for('visualizar_responsaveis') }}" class="btn btn-neutral btn-full">
+            <i class="fas fa-address-book"></i> Ver responsáveis
+          </a>
         </div>
-    </div>
 
-    <!-- SEÇÕES EM ACORDEÃO -->
-    <div class="sections">
+        <div class="qa">
+          <div class="qa-top">
+            <div class="qa-ico ico-rose"><i class="fas fa-file-pdf"></i></div>
+            <div class="qa-txt">
+              <p class="qa-title">Relatórios</p>
+              <p class="qa-sub">Emissão de relatórios administrativos.</p>
+            </div>
+          </div>
+          <a href="{{ url_for('gerar_pdf') }}" class="btn btn-neutral btn-full">
+            <i class="fas fa-download"></i> Gerar PDF
+          </a>
+        </div>
+
+      </div>
+
+      <!-- SEÇÕES (ACORDEÃO) -->
+      <div class="sections">
 
         <!-- ACOMPANHAMENTO PEDAGÓGICO -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('acompanhamento', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-clipboard-check"></i>
-                    <div>
-                        <div class="section-header-title">Acompanhamento Pedagógico</div>
-                        <div class="section-header-sub">Planejamentos bimestrais e conteúdos avaliativos.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('acompanhamento', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:var(--success); background:rgba(22,163,74,.10); border-color:rgba(22,163,74,.16);">
+                <i class="fas fa-clipboard-check"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Acompanhamento Pedagógico</p>
+                <p class="sh-sub">Planejamentos e conteúdos avaliativos.</p>
+              </div>
             </div>
-            <div id="acompanhamento" class="section-body">
-                <p class="info-text">
-                    Acompanhe os planejamentos e conteúdos lançados pelos professores, organizados por turma e bimestre.
-                </p>
-                <div class="scrollable-list">
-                    <ul>
-                        <li>
-                            <span><i class="fas fa-calendar-alt"></i> Planejamentos Bimestrais / Mensais</span>
-                            <a href="{{ url_for('listar_planejamentos_gestor') }}" class="btn btn-secondary">
-                                <i class="fas fa-eye"></i> Acompanhar
-                            </a>
-                        </li>
-                        <li>
-                            <span><i class="fas fa-clipboard-list"></i> Conteúdos das Avaliações Bimestrais</span>
-                            <a href="{{ url_for('listar_avaliacoes_gestor') }}" class="btn btn-secondary">
-                                <i class="fas fa-eye"></i> Acompanhar
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="acompanhamento" class="section-body">
+            <p class="info-text">Acompanhe os lançamentos organizados por turma e bimestre.</p>
+            <div class="scrollable">
+              <ul class="list">
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Planejamentos Bimestrais / Mensais</span>
+                  </div>
+                  <a href="{{ url_for('listar_planejamentos_gestor') }}" class="btn btn-primary">
+                    <i class="fas fa-eye"></i> Acompanhar
+                  </a>
+                </li>
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Conteúdos das Avaliações Bimestrais</span>
+                  </div>
+                  <a href="{{ url_for('listar_avaliacoes_gestor') }}" class="btn btn-primary">
+                    <i class="fas fa-eye"></i> Acompanhar
+                  </a>
+                </li>
+              </ul>
             </div>
+          </div>
         </div>
 
         <!-- RECADOS PROFESSOR → ALUNO -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('recados_aluno', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-comment-dots"></i>
-                    <div>
-                        <div class="section-header-title">Recados dos Professores para Alunos</div>
-                        <div class="section-header-sub">Mensagens pedagógicas e comunicados individuais.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('recados_aluno', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:var(--primary); background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.16);">
+                <i class="fas fa-comment-dots"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Recados dos Professores para Alunos</p>
+                <p class="sh-sub">Mensagens e comunicados individuais.</p>
+              </div>
             </div>
-            <div id="recados_aluno" class="section-body">
-                <p class="info-text">
-                    Acesse os recados enviados aos estudantes, com possibilidade de filtro por turma, aluno e professor.
-                </p>
-                <div class="scrollable-list">
-                    <a href="{{ url_for('listar_recados_aluno_gestor') }}" class="btn btn-secondary">
-                        <i class="fas fa-eye"></i> Visualizar recados por aluno
-                    </a>
-                </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="recados_aluno" class="section-body">
+            <p class="info-text">Visualize recados enviados aos estudantes com filtros por turma, aluno e professor.</p>
+            <div class="scrollable">
+              <a href="{{ url_for('listar_recados_aluno_gestor') }}" class="btn btn-primary btn-full">
+                <i class="fas fa-eye"></i> Visualizar recados por aluno
+              </a>
             </div>
+          </div>
         </div>
 
-        <!-- ✅ ATENDIMENTOS (BOTÕES AQUI, SOMENTE AQUI) -->
+        <!-- ATENDIMENTOS -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('atendimentos', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-handshake-angle"></i>
-                    <div>
-                        <div class="section-header-title">Atendimentos aos Responsáveis</div>
-                        <div class="section-header-sub">Registro e histórico de atas de atendimento.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('atendimentos', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:#b45309; background:rgba(245,158,11,.10); border-color:rgba(245,158,11,.16);">
+                <i class="fas fa-handshake-angle"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Atendimentos aos Responsáveis</p>
+                <p class="sh-sub">Registro e histórico de atas.</p>
+              </div>
             </div>
-            <div id="atendimentos" class="section-body">
-                <p class="info-text">
-                    Registre um novo atendimento ou consulte atendimentos já registrados com filtros.
-                </p>
-                <div class="scrollable-list">
-                    <ul>
-                        <li>
-                            <span><i class="fas fa-plus"></i> Registrar novo atendimento</span>
-                            <a href="{{ url_for('atendimentos_novo') }}" class="btn btn-primary">
-                                <i class="fas fa-plus"></i> Novo
-                            </a>
-                        </li>
-                        <li>
-                            <span><i class="fas fa-table-list"></i> Ver histórico de atendimentos</span>
-                            <a href="{{ url_for('atendimentos_historico') }}" class="btn btn-secondary">
-                                <i class="fas fa-eye"></i> Histórico
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="atendimentos" class="section-body">
+            <p class="info-text">Registre um novo atendimento ou consulte atendimentos já registrados.</p>
+            <div class="scrollable">
+              <ul class="list">
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-plus"></i>
+                    <span>Registrar novo atendimento</span>
+                  </div>
+                  <a href="{{ url_for('atendimentos_novo') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Novo
+                  </a>
+                </li>
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-table-list"></i>
+                    <span>Ver histórico de atendimentos</span>
+                  </div>
+                  <a href="{{ url_for('atendimentos_historico') }}" class="btn btn-neutral">
+                    <i class="fas fa-eye"></i> Histórico
+                  </a>
+                </li>
+              </ul>
             </div>
+          </div>
+        </div>
+
+        <!-- SOE -->
+        <div class="section">
+          <div class="section-header" onclick="toggleSection('soe', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:var(--primary2); background:rgba(124,58,237,.10); border-color:rgba(124,58,237,.16);">
+                <i class="fas fa-user-nurse"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Atendimentos do SOE (Orientadora)</p>
+                <p class="sh-sub">Registros do SOE e histórico.</p>
+              </div>
+            </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="soe" class="section-body">
+            <p class="info-text">
+              Registre atendimentos do SOE e consulte o histórico. Observação: encaminhamentos ficam apenas no “Ver”.
+            </p>
+            <div class="scrollable">
+              <ul class="list">
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-plus"></i>
+                    <span>Registrar novo atendimento (SOE)</span>
+                  </div>
+                  <a href="{{ url_for('soe.soe_novo') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Novo
+                  </a>
+                </li>
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-table-list"></i>
+                    <span>Ver histórico de atendimentos (SOE)</span>
+                  </div>
+                  <a href="{{ url_for('soe.soe_historico') }}" class="btn btn-neutral">
+                    <i class="fas fa-eye"></i> Histórico
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
 
         <!-- ATESTADOS -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('atestados', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-file-medical"></i>
-                    <div>
-                        <div class="section-header-title">Atestados de Estudantes</div>
-                        <div class="section-header-sub">Registro, filtros e histórico de atestados.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('atestados', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:var(--success); background:rgba(22,163,74,.10); border-color:rgba(22,163,74,.16);">
+                <i class="fas fa-file-medical"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Atestados de Estudantes</p>
+                <p class="sh-sub">Registro, filtros e histórico.</p>
+              </div>
             </div>
-            <div id="atestados" class="section-body">
-                <p class="info-text">Registre novos atestados e acompanhe o histórico por bimestre, turma e estudante.</p>
-                <div class="scrollable-list">
-                    <ul>
-                        <li>
-                            <span><i class="fas fa-file-circle-plus"></i> Registrar novo atestado</span>
-                            <a href="{{ url_for('registrar_atestado') }}" class="btn btn-primary">
-                                <i class="fas fa-plus"></i> Registrar
-                            </a>
-                        </li>
-                        <li>
-                            <span><i class="fas fa-folder-open"></i> Visualizar atestados já registrados</span>
-                            <a href="{{ url_for('visualizar_atestados') }}" class="btn btn-secondary">
-                                <i class="fas fa-eye"></i> Visualizar
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="atestados" class="section-body">
+            <p class="info-text">Registre novos atestados e acompanhe o histórico por bimestre, turma e estudante.</p>
+            <div class="scrollable">
+              <ul class="list">
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-file-circle-plus"></i>
+                    <span>Registrar novo atestado</span>
+                  </div>
+                  <a href="{{ url_for('registrar_atestado') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Registrar
+                  </a>
+                </li>
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Visualizar atestados já registrados</span>
+                  </div>
+                  <a href="{{ url_for('visualizar_atestados') }}" class="btn btn-neutral">
+                    <i class="fas fa-eye"></i> Visualizar
+                  </a>
+                </li>
+              </ul>
             </div>
+          </div>
         </div>
 
         <!-- PROFESSORES PENDENTES -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('pendentes', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-user-clock"></i>
-                    <div>
-                        <div class="section-header-title">Professores Pendentes de Aprovação</div>
-                        <div class="section-header-sub">Libere ou recuse novos cadastros.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('pendentes', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:#b45309; background:rgba(245,158,11,.10); border-color:rgba(245,158,11,.16);">
+                <i class="fas fa-user-clock"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Professores Pendentes de Aprovação</p>
+                <p class="sh-sub">Libere ou recuse novos cadastros.</p>
+              </div>
             </div>
-            <div id="pendentes" class="section-body">
-                {% if professores_pendentes %}
-                    <p class="info-text">Aprove ou rejeite os cadastros dos professores para liberar o acesso ao sistema.</p>
-                    <div class="scrollable-list">
-                        <ul>
-                            {% for professor in professores_pendentes %}
-                                <li>
-                                    <span><i class="fas fa-user"></i> {{ professor.login }}</span>
-                                    <div>
-                                        <form action="{{ url_for('aprovar_professor', professor_id=professor.id) }}"
-                                              method="POST" style="display:inline;">
-                                            <button type="submit" class="btn btn-primary">
-                                                <i class="fas fa-check"></i> Aprovar
-                                            </button>
-                                        </form>
-                                        <form action="{{ url_for('rejeitar_professor', professor_id=professor.id) }}"
-                                              method="POST" style="display:inline;">
-                                            <button type="submit" class="btn btn-danger">
-                                                <i class="fas fa-times"></i> Rejeitar
-                                            </button>
-                                        </form>
-                                    </div>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                {% else %}
-                    <p class="info-text">Não há professores pendentes no momento.</p>
-                {% endif %}
-            </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="pendentes" class="section-body">
+            {% if professores_pendentes %}
+              <p class="info-text">Aprove ou rejeite os cadastros dos professores para liberar o acesso ao sistema.</p>
+              <div class="scrollable">
+                <ul class="list">
+                  {% for professor in professores_pendentes %}
+                    <li>
+                      <div class="leftline">
+                        <i class="fas fa-user"></i>
+                        <span>{{ professor.login }}</span>
+                      </div>
+                      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <form action="{{ url_for('aprovar_professor', professor_id=professor.id) }}" method="POST" style="display:inline;">
+                          <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> Aprovar
+                          </button>
+                        </form>
+                        <form action="{{ url_for('rejeitar_professor', professor_id=professor.id) }}" method="POST" style="display:inline;">
+                          <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-times"></i> Rejeitar
+                          </button>
+                        </form>
+                      </div>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% else %}
+              <p class="info-text">Não há professores pendentes no momento.</p>
+            {% endif %}
+          </div>
         </div>
 
         <!-- PROFESSORES CADASTRADOS -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('professores', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-users"></i>
-                    <div>
-                        <div class="section-header-title">Professores Cadastrados</div>
-                        <div class="section-header-sub">Situação dos cadastros no sistema.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('professores', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:var(--primary); background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.16);">
+                <i class="fas fa-users"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Professores Cadastrados</p>
+                <p class="sh-sub">Situação dos cadastros no sistema.</p>
+              </div>
             </div>
-            <div id="professores" class="section-body">
-                <p class="info-text">Consulte a lista de professores já avaliados (aprovados ou rejeitados).</p>
-                <div class="scrollable-list">
-                    <ul>
-                        {% if professores_aprovados %}
-                            {% for professor in professores_aprovados %}
-                                <li>
-                                    <span>
-                                        <i class="fas fa-user"></i> {{ professor.login }}
-                                        {% if professor.status == 'aprovado' %}
-                                            <span class="tag aprovado">Aprovado</span>
-                                        {% elif professor.status == 'rejeitado' %}
-                                            <span class="tag rejeitado">Rejeitado</span>
-                                        {% endif %}
-                                    </span>
-                                </li>
-                            {% endfor %}
-                        {% else %}
-                            <li>Não há professores cadastrados para exibição.</li>
-                        {% endif %}
-                        <li style="border-top: 1px solid #e5e7eb; margin-top: 6px; padding-top: 8px;">
-                            <a href="{{ url_for('visualizar_professores') }}" class="btn btn-primary">
-                                <i class="fas fa-users"></i> Visualizar professores
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="professores" class="section-body">
+            <p class="info-text">Consulte a lista de professores já avaliados (aprovados ou rejeitados).</p>
+            <div class="scrollable">
+              <ul class="list">
+                {% if professores_aprovados %}
+                  {% for professor in professores_aprovados %}
+                    <li>
+                      <div class="leftline">
+                        <i class="fas fa-user"></i>
+                        <span>
+                          {{ professor.login }}
+                          {% if professor.status == 'aprovado' %}
+                            <span class="tag aprovado">Aprovado</span>
+                          {% elif professor.status == 'rejeitado' %}
+                            <span class="tag rejeitado">Rejeitado</span>
+                          {% endif %}
+                        </span>
+                      </div>
+                    </li>
+                  {% endfor %}
+                {% else %}
+                  <li><span>Não há professores cadastrados para exibição.</span></li>
+                {% endif %}
+
+                <li style="padding-top:12px;">
+                  <a href="{{ url_for('visualizar_professores') }}" class="btn btn-primary btn-full">
+                    <i class="fas fa-users"></i> Visualizar professores
+                  </a>
+                </li>
+              </ul>
             </div>
+          </div>
         </div>
 
         <!-- MODERADORES -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('moderadores', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-user-shield"></i>
-                    <div>
-                        <div class="section-header-title">Moderadores do Sistema</div>
-                        <div class="section-header-sub">Cadastro, consulta e controle de moderadores.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('moderadores', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:var(--primary2); background:rgba(124,58,237,.10); border-color:rgba(124,58,237,.16);">
+                <i class="fas fa-user-shield"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Moderadores do Sistema</p>
+                <p class="sh-sub">Cadastro e controle de acessos.</p>
+              </div>
             </div>
-            <div id="moderadores" class="section-body">
-                <p class="info-text">Acesse o cadastro de moderadores ou visualize a lista completa para gestão de acessos.</p>
-                <div class="scrollable-list">
-                    <ul>
-                        <li>
-                            <span><i class="fas fa-user-plus"></i> Cadastrar novo moderador</span>
-                            <a href="{{ url_for('cadastrar_moderador') }}" class="btn btn-primary">
-                                <i class="fas fa-user-plus"></i> Cadastrar
-                            </a>
-                        </li>
-                        <li>
-                            <span><i class="fas fa-users-cog"></i> Moderadores cadastrados</span>
-                            <a href="{{ url_for('visualizar_moderadores') }}" class="btn btn-secondary">
-                                <i class="fas fa-eye"></i> Visualizar
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="moderadores" class="section-body">
+            <p class="info-text">Acesse o cadastro de moderadores ou visualize a lista completa.</p>
+            <div class="scrollable">
+              <ul class="list">
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Cadastrar novo moderador</span>
+                  </div>
+                  <a href="{{ url_for('cadastrar_moderador') }}" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> Cadastrar
+                  </a>
+                </li>
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-users-cog"></i>
+                    <span>Moderadores cadastrados</span>
+                  </div>
+                  <a href="{{ url_for('visualizar_moderadores') }}" class="btn btn-neutral">
+                    <i class="fas fa-eye"></i> Visualizar
+                  </a>
+                </li>
+              </ul>
             </div>
+          </div>
         </div>
 
         <!-- TURMAS -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('turmas', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-chalkboard"></i>
-                    <div>
-                        <div class="section-header-title">Gerenciar Turmas</div>
-                        <div class="section-header-sub">Organização e exclusão de turmas sem alunos.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('turmas', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:var(--primary); background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.16);">
+                <i class="fas fa-chalkboard"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Gerenciar Turmas</p>
+                <p class="sh-sub">Organização e exclusão de turmas sem alunos.</p>
+              </div>
             </div>
-            <div id="turmas" class="section-body">
-                {% if turmas %}
-                    <p class="info-text">Consulte as turmas cadastradas e exclua aquelas que não possuem alunos vinculados.</p>
-                    <div class="scrollable-list">
-                        <ul>
-                            {% for turma in turmas %}
-                                <li>
-                                    <span><i class="fas fa-chalkboard-teacher"></i> {{ turma.nome }}</span>
-                                    <form action="{{ url_for('excluir_turma', turma_id=turma.id) }}"
-                                          method="POST" style="display:inline;">
-                                        <button type="submit" class="btn btn-danger">
-                                            <i class="fas fa-trash"></i> Excluir
-                                        </button>
-                                    </form>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                {% else %}
-                    <p class="info-text">Não há turmas cadastradas no momento.</p>
-                {% endif %}
-            </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="turmas" class="section-body">
+            {% if turmas %}
+              <p class="info-text">Consulte as turmas cadastradas e exclua aquelas que não possuem alunos vinculados.</p>
+              <div class="scrollable">
+                <ul class="list">
+                  {% for turma in turmas %}
+                    <li>
+                      <div class="leftline">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>{{ turma.nome }}</span>
+                      </div>
+                      <form action="{{ url_for('excluir_turma', turma_id=turma.id) }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">
+                          <i class="fas fa-trash"></i> Excluir
+                        </button>
+                      </form>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% else %}
+              <p class="info-text">Não há turmas cadastradas no momento.</p>
+            {% endif %}
+          </div>
         </div>
 
         <!-- ALUNOS -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('alunos', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-user-graduate"></i>
-                    <div>
-                        <div class="section-header-title">Gerenciar Alunos</div>
-                        <div class="section-header-sub">Visualização por turma e exclusões pontuais.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('alunos', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:var(--success); background:rgba(22,163,74,.10); border-color:rgba(22,163,74,.16);">
+                <i class="fas fa-user-graduate"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Gerenciar Alunos</p>
+                <p class="sh-sub">Visualização por turma e exclusões pontuais.</p>
+              </div>
             </div>
-            <div id="alunos" class="section-body">
-                <p class="info-text">Selecione uma turma para visualizar os alunos e, se necessário, realizar exclusões pontuais.</p>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
 
-                <form action="{{ url_for('selecionar_turma') }}" method="GET" class="turma-form">
-                    <label for="turma">Escolha uma turma:</label>
-                    <select name="turma_id" id="turma" required>
-                        {% for turma in turmas %}
-                            <option value="{{ turma.id }}">{{ turma.nome }}</option>
-                        {% endfor %}
-                    </select>
-                    <button type="submit" class="btn btn-primary" style="margin-top:6px;">
-                        <i class="fas fa-search"></i> Selecionar
-                    </button>
-                </form>
+          <div id="alunos" class="section-body">
+            <p class="info-text">Selecione uma turma para visualizar os alunos e, se necessário, realizar exclusões pontuais.</p>
 
-                {% if alunos_da_turma %}
-                    <div class="scrollable-list">
-                        <ul>
-                            {% for aluno in alunos_da_turma %}
-                                <li>
-                                    <span><i class="fas fa-user"></i> {{ aluno.nome }}</span>
-                                    <form action="{{ url_for('excluir_aluno', aluno_id=aluno.id) }}"
-                                          method="POST" style="display:inline;">
-                                        <button type="submit" class="btn btn-danger">
-                                            <i class="fas fa-trash"></i> Excluir
-                                        </button>
-                                    </form>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                {% endif %}
-            </div>
+            <form action="{{ url_for('selecionar_turma') }}" method="GET" class="turma-form">
+              <label for="turma">Escolha uma turma:</label>
+              <select name="turma_id" id="turma" required>
+                {% for turma in turmas %}
+                  <option value="{{ turma.id }}">{{ turma.nome }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary btn-full">
+                <i class="fas fa-search"></i> Selecionar
+              </button>
+            </form>
+
+            {% if alunos_da_turma %}
+              <div class="scrollable" style="margin-top:10px;">
+                <ul class="list">
+                  {% for aluno in alunos_da_turma %}
+                    <li>
+                      <div class="leftline">
+                        <i class="fas fa-user"></i>
+                        <span>{{ aluno.nome }}</span>
+                      </div>
+                      <form action="{{ url_for('excluir_aluno', aluno_id=aluno.id) }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">
+                          <i class="fas fa-trash"></i> Excluir
+                        </button>
+                      </form>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+          </div>
         </div>
 
         <!-- LOGS -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('logs-acessos', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-clock-rotate-left"></i>
-                    <div>
-                        <div class="section-header-title">Acessos ao Sistema (Logins)</div>
-                        <div class="section-header-sub">Acompanhe quando professores e responsáveis acessam o sistema.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('logs-acessos', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:var(--primary2); background:rgba(124,58,237,.10); border-color:rgba(124,58,237,.16);">
+                <i class="fas fa-clock-rotate-left"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Acessos ao Sistema (Logins)</p>
+                <p class="sh-sub">Acompanhe acessos por perfil e período.</p>
+              </div>
             </div>
-            <div id="logs-acessos" class="section-body">
-                <p class="info-text">
-                    Visualize os registros de acesso ao sistema separados por perfil (professores e responsáveis),
-                    com filtros de data e pesquisa por login.
-                </p>
-                <div class="scrollable-list">
-                    <ul>
-                        <li>
-                            <span><i class="fas fa-chart-line"></i> Registros de acessos</span>
-                            <a href="{{ url_for('logs_acessos') }}" class="btn btn-primary">
-                                <i class="fas fa-chart-line"></i> Abrir painel
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="logs-acessos" class="section-body">
+            <p class="info-text">Visualize os registros de acesso ao sistema separados por perfil, com filtros de data e busca por login.</p>
+            <div class="scrollable">
+              <ul class="list">
+                <li>
+                  <div class="leftline">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Registros de acessos</span>
+                  </div>
+                  <a href="{{ url_for('logs_acessos') }}" class="btn btn-primary">
+                    <i class="fas fa-chart-line"></i> Abrir painel
+                  </a>
+                </li>
+              </ul>
             </div>
+          </div>
         </div>
 
         <!-- EXCLUSÕES -->
         <div class="section">
-            <div class="section-header" onclick="toggleSection('exclusao', this)">
-                <div class="section-header-left">
-                    <i class="fas fa-trash-alt"></i>
-                    <div>
-                        <div class="section-header-title">Exclusões Avançadas (Sistema)</div>
-                        <div class="section-header-sub">Remoção de registros específicos.</div>
-                    </div>
-                </div>
-                <div class="section-header-right"><i class="fas fa-chevron-down"></i></div>
+          <div class="section-header" onclick="toggleSection('exclusao', this)">
+            <div class="sh-left">
+              <div class="sh-icon" style="color:var(--danger); background:rgba(239,68,68,.10); border-color:rgba(239,68,68,.16);">
+                <i class="fas fa-trash-alt"></i>
+              </div>
+              <div class="sh-text">
+                <p class="sh-title">Exclusões Avançadas (Sistema)</p>
+                <p class="sh-sub">Remoção de registros específicos.</p>
+              </div>
             </div>
-            <div id="exclusao" class="section-body">
-                <p class="info-text">
-                    Acesse a área de exclusão avançada para remover moderadores,
-                    professores, responsáveis e outros registros específicos.
-                </p>
-                <div class="scrollable-list">
-                    <a href="{{ url_for('exclusao') }}" class="btn btn-danger">
-                        <i class="fas fa-tools"></i> Gerenciar exclusões
-                    </a>
-                </div>
+            <div class="sh-right"><i class="fas fa-chevron-down"></i></div>
+          </div>
+
+          <div id="exclusao" class="section-body">
+            <p class="info-text">Acesse a área de exclusão avançada para remover moderadores, professores, responsáveis e outros registros.</p>
+            <div class="scrollable">
+              <a href="{{ url_for('exclusao') }}" class="btn btn-danger btn-full">
+                <i class="fas fa-tools"></i> Gerenciar exclusões
+              </a>
             </div>
+          </div>
         </div>
 
+      </div>
     </div>
 
-    <!-- RODAPÉ + LOGOUT -->
-    <div class="bottom-bar">
-        <a href="{{ url_for('logout') }}" class="btn btn-secondary">
-            <i class="fas fa-sign-out-alt"></i> Sair
-        </a>
-        <footer>
-            Acompanhamento integrado da aprendizagem, planejamento e vida escolar dos estudantes do CEF 07.
-        </footer>
+    <!-- FOOTER -->
+    <div class="bottom">
+      <a href="{{ url_for('logout') }}" class="btn btn-neutral">
+        <i class="fas fa-sign-out-alt"></i> Sair
+      </a>
+      <footer>
+        Acompanhamento integrado da aprendizagem, planejamento e vida escolar dos estudantes do CEF 07.
+      </footer>
     </div>
-</div>
 
-<script>
+  </div>
+
+  <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const bodies = document.querySelectorAll('.section-body');
-        bodies.forEach(b => b.style.display = 'none');
+      const bodies = document.querySelectorAll('.section-body');
+      bodies.forEach(b => b.style.display = 'none');
     });
 
     function toggleSection(sectionId, headerEl) {
-        const body = document.getElementById(sectionId);
-        const isHidden = body.style.display === 'none' || !body.style.display;
+      const body = document.getElementById(sectionId);
+      const isHidden = (body.style.display === 'none' || !body.style.display);
 
-        document.querySelectorAll('.section-body').forEach(sb => sb.style.display = 'none');
-        document.querySelectorAll('.section-header').forEach(sh => sh.classList.remove('active'));
+      document.querySelectorAll('.section-body').forEach(sb => sb.style.display = 'none');
+      document.querySelectorAll('.section-header').forEach(sh => sh.classList.remove('active'));
 
-        if (isHidden) {
-            body.style.display = 'block';
-            headerEl.classList.add('active');
-        } else {
-            body.style.display = 'none';
-            headerEl.classList.remove('active');
-        }
+      if (isHidden) {
+        body.style.display = 'block';
+        headerEl.classList.add('active');
+      } else {
+        body.style.display = 'none';
+        headerEl.classList.remove('active');
+      }
     }
-</script>
+  </script>
+
 </body>
 </html>

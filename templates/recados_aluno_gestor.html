@@ -261,7 +261,7 @@
         .col-turma { width: 130px; white-space: nowrap; }
         .col-aluno { width: 220px; }
         .col-professor { width: 170px; }
-        .col-status { width: 140px; white-space: nowrap; }
+        .col-status { width: 190px; white-space: nowrap; }
 
         .col-recado {
             width: 100%;
@@ -294,6 +294,12 @@
             border-color: rgba(245,158,11,.35);
             background: rgba(245,158,11,.12);
             color: #fde68a;
+        }
+
+        .badge-status-excluido {
+            border-color: rgba(239,68,68,.45);
+            background: rgba(239,68,68,.14);
+            color: #fecaca;
         }
 
         .no-data {
@@ -450,14 +456,38 @@
                             <td class="col-professor">{{ recado['professor_login'] or '-' }}</td>
 
                             <td class="col-status">
-                                {% if recado['visualizado'] %}
-                                    <span class="badge badge-status-lido">
-                                        <i class="fa-solid fa-check"></i> Visto
+                                {# IMPORTANTE:
+                                   Para não dar erro, garanta no SELECT que vem para esta tela:
+                                   IFNULL(ra.excluido_para_responsavel, 0) AS excluido_para_responsavel
+                                   Assim recado['excluido_para_responsavel'] sempre existe (0/1).
+                                #}
+                                {% if recado['excluido_para_responsavel'] %}
+                                    <span class="badge badge-status-excluido">
+                                        <i class="fa-solid fa-trash"></i> Excluído p/ responsável
                                     </span>
+
+                                    <div style="margin-top:6px; font-size:12px; color: var(--muted); line-height:1.2;">
+                                        {% if recado['excluido_em'] %}
+                                            Em:
+                                            {{ recado['excluido_em'][8:10] }}/{{ recado['excluido_em'][5:7] }}/{{ recado['excluido_em'][:4] }}
+                                            {{ recado['excluido_em'][11:16] }}
+                                        {% else %}
+                                            Em: -
+                                        {% endif %}
+                                        {% if recado['excluido_por_login'] %}
+                                            <span style="margin-left:6px;">(por {{ recado['excluido_por_login'] }})</span>
+                                        {% endif %}
+                                    </div>
                                 {% else %}
-                                    <span class="badge badge-status-novo">
-                                        <i class="fa-solid fa-eye-slash"></i> Não visto
-                                    </span>
+                                    {% if recado['visualizado'] %}
+                                        <span class="badge badge-status-lido">
+                                            <i class="fa-solid fa-check"></i> Visto
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-status-novo">
+                                            <i class="fa-solid fa-eye-slash"></i> Não visto
+                                        </span>
+                                    {% endif %}
                                 {% endif %}
                             </td>
 

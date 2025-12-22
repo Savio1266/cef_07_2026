@@ -1,3 +1,4 @@
+from __future__ import annotations
 import os
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, make_response, send_file
 import sqlite3
@@ -15,6 +16,10 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from biblioteca import bp_biblioteca
 from biblioteca import conectar_bd_biblioteca
 from reportlab.lib.pagesizes import A4, landscape
+from carometro import bp_carometro, init_carometro_db
+from conselho import bp_conselho, ensure_conselho_tables
+import re
+from soe import bp_soe, ensure_soe_table
 
 app = Flask(__name__)
 app.secret_key = 'sua_chave_secreta'
@@ -28,10 +33,7 @@ DISCIPLINAS = [
     'História',
     'Artes',
     'Inglês',
-    'Educação Física',
-    'PD1',
-    'PD2',
-    'PD3'
+    'Educação Física'
 ]
 
 
@@ -41,6 +43,65 @@ def conectar_bd():
     conn = sqlite3.connect('rfa.db', check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
+
+def extrair_nomes_alunos_do_pdf(file_storage):
+    file_storage.stream.seek(0)  # 🔧 garante leitura desde o início
+    nomes = []
+    vistos = set()
+    """
+    Extrai somente os NOMES do PDF de enturmação (modelo SEEDF/CRE).
+    Ignora código, telefone e demais dados.
+    Retorna lista na ordem em que aparece no PDF (sem repetidos).
+    """
+    nomes = []
+    vistos = set()
+
+    # Tentativa 1: pdfplumber (recomendado)
+    try:
+        import pdfplumber
+        with pdfplumber.open(file_storage.stream) as pdf:
+            texto_total = ""
+            for page in pdf.pages:
+                texto_total += (page.extract_text() or "") + "\n"
+    except Exception:
+        # Tentativa 2: PyPDF2 (fallback)
+        try:
+            from PyPDF2 import PdfReader
+            reader = PdfReader(file_storage.stream)
+            texto_total = ""
+            for p in reader.pages:
+                texto_total += (p.extract_text() or "") + "\n"
+        except Exception as e:
+            raise RuntimeError(f"Não foi possível ler o PDF. Erro: {e}")
+
+    # Normaliza e percorre linha a linha
+    for raw in texto_total.splitlines():
+        linha = (raw or "").strip()
+        if not linha:
+            continue
+
+        # Padrão típico do PDF: "123456 NOME COMPLETO (61) 9..."
+        m = re.match(r"^\s*\d+\s+(.+?)\s*(?:\(|$)", linha)
+        if not m:
+            continue
+
+        candidato = m.group(1).strip()
+
+        # Filtra cabeçalhos do relatório caso apareçam como "nome"
+        # (no seu PDF vem "Código Nome do Estudante/Nome Social Telefone")
+        if "NOME DO ESTUDANTE" in candidato.upper():
+            continue
+
+        # Limpa múltiplos espaços
+        candidato = re.sub(r"\s{2,}", " ", candidato).strip()
+
+        # Evita duplicados (case-insensitive)
+        key = candidato.upper()
+        if key not in vistos:
+            vistos.add(key)
+            nomes.append(candidato)
+
+    return nomes
 
 
 def inicializar_bd():
@@ -80,6 +141,19 @@ def inicializar_bd():
             FOREIGN KEY (professor_id) REFERENCES professores(id) ON DELETE CASCADE,
             FOREIGN KEY (turma_id) REFERENCES turmas(id) ON DELETE CASCADE,
             UNIQUE (professor_id, turma_id)
+        )
+    ''')
+
+    # Turmas do professor POR disciplina (vínculo correto para status por disciplina)
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS professor_turmas_disciplina (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            professor_id INTEGER NOT NULL,
+            disciplina TEXT NOT NULL,
+            turma_id INTEGER NOT NULL,
+            FOREIGN KEY (professor_id) REFERENCES professores(id),
+            FOREIGN KEY (turma_id) REFERENCES turmas(id),
+            UNIQUE (professor_id, disciplina, turma_id)
         )
     ''')
 
@@ -631,6 +705,15 @@ def atualizar_bd():
     except sqlite3.Error:
         pass
 
+
+    # Exclusão lógica de recados para o responsável (soft delete)
+    try:
+        adicionar_coluna('recados_aluno', 'excluido_para_responsavel', "INTEGER DEFAULT 0")
+        adicionar_coluna('recados_aluno', 'excluido_em', "TEXT")
+        adicionar_coluna('recados_aluno', 'excluido_por_login', "TEXT")
+    except sqlite3.Error:
+        pass
+
     # Garante tabela atendimentos_responsaveis (caso o banco já exista)
     try:
         cursor.execute('''
@@ -697,10 +780,21 @@ def obter_turmas_professor(professor_id):
 # Inicializar banco e ajustes
 inicializar_bd()
 atualizar_bd()
+ensure_soe_table()
 
 # Rotas da Biblioteca Escolar
 app.register_blueprint(bp_biblioteca, url_prefix='/biblioteca')
 
+# Carômetro (depende de professores/turmas/alunos existirem)
+init_carometro_db()
+app.register_blueprint(bp_carometro)
+app.register_blueprint(bp_soe)
+app.register_blueprint(bp_conselho)
+try:
+    ensure_conselho_tables()
+except Exception as _e:
+    # Evita quebrar a inicializacao se o banco ainda nao estiver pronto
+    print('[CONSELHO] Falha ao garantir tabelas:', _e)
 
 # Rotas principais
 
@@ -925,12 +1019,26 @@ def logs_acessos():
 @app.route('/cadastro_professor', methods=['GET', 'POST'])
 def cadastro_professor():
     if request.method == 'POST':
-        login_p = request.form['login']
-        senha = request.form['senha']
+        login_p = (request.form.get('login') or '').strip()
+        senha = request.form.get('senha') or ''
         senha_hash = generate_password_hash(senha)
 
-        disciplinas = request.form.getlist('disciplinas')
-        turmas_ids = request.form.getlist('turmas')
+        # ✅ AGORA: apenas 1 disciplina + turmas dela
+        disciplina1 = (request.form.get('disciplina1') or '').strip()
+        turmas1 = request.form.getlist('turmas1[]')
+
+        # Validações
+        if not login_p or not senha:
+            flash("Preencha login e senha.")
+            return redirect(url_for('cadastro_professor'))
+
+        if not disciplina1:
+            flash("Selecione a disciplina.")
+            return redirect(url_for('cadastro_professor'))
+
+        if not turmas1:
+            flash("Selecione pelo menos uma turma.")
+            return redirect(url_for('cadastro_professor'))
 
         conn = conectar_bd()
         cursor = conn.cursor()
@@ -942,34 +1050,48 @@ def cadastro_professor():
             )
             professor_id = cursor.lastrowid
 
-            # Disciplinas
-            for d in disciplinas:
-                d = d.strip()
-                if d:
-                    cursor.execute(
-                        "INSERT INTO professor_disciplinas (professor_id, disciplina) VALUES (?, ?)",
-                        (professor_id, d)
-                    )
+            # Salva apenas 1 disciplina
+            cursor.execute(
+                "INSERT INTO professor_disciplinas (professor_id, disciplina) VALUES (?, ?)",
+                (professor_id, disciplina1)
+            )
 
-            # Turmas
-            for turma_id in turmas_ids:
-                if turma_id:
-                    cursor.execute(
-                        "INSERT OR IGNORE INTO professor_turmas (professor_id, turma_id) VALUES (?, ?)",
-                        (professor_id, turma_id)
-                    )
+            # Salva vínculo: professor + disciplina + turma
+            for turma_id in turmas1:
+                turma_id = (turma_id or '').strip()
+                if not turma_id:
+                    continue
+
+                cursor.execute(
+                    """
+                    INSERT OR IGNORE INTO professor_turmas_disciplina
+                    (professor_id, disciplina, turma_id)
+                    VALUES (?, ?, ?)
+                    """,
+                    (professor_id, disciplina1, int(turma_id))
+                )
+
+                # Mantém também professor_turmas por compatibilidade
+                cursor.execute(
+                    "INSERT OR IGNORE INTO professor_turmas (professor_id, turma_id) VALUES (?, ?)",
+                    (professor_id, int(turma_id))
+                )
 
             conn.commit()
             flash("Cadastro realizado com sucesso. Aguarde aprovação pelo moderador.")
         except sqlite3.IntegrityError:
             conn.rollback()
             flash("Usuário já cadastrado. Escolha outro login.")
+        except Exception as e:
+            conn.rollback()
+            flash(f"Erro ao cadastrar professor: {e}")
         finally:
             cursor.close()
             conn.close()
 
         return redirect(url_for('index'))
 
+    # GET
     conn = conectar_bd()
     cursor = conn.cursor()
     cursor.execute("SELECT id, nome, turno FROM turmas ORDER BY turno, nome")
@@ -978,6 +1100,8 @@ def cadastro_professor():
     conn.close()
 
     return render_template('cadastro_professor.html', turmas=turmas, disciplinas=DISCIPLINAS)
+
+
 
 
 @app.route('/visualizar_professores', methods=['GET'])
@@ -1266,6 +1390,17 @@ def dashboard_professor():
     conn = conectar_bd()
     cursor = conn.cursor()
 
+    # ✅ Disciplinas/Funções escolhidas no cadastro (professor_disciplinas)
+    cursor.execute("""
+        SELECT disciplina
+        FROM professor_disciplinas
+        WHERE professor_id = ?
+        ORDER BY disciplina
+    """, (professor_id,))
+    disciplinas_rows = cursor.fetchall()
+    disciplinas_professor = [row['disciplina'] for row in disciplinas_rows] if disciplinas_rows else []
+
+    # Turmas vinculadas ao professor
     cursor.execute('''
         SELECT t.id, t.nome, t.turno
         FROM turmas t
@@ -1289,7 +1424,8 @@ def dashboard_professor():
         'dashboard_professor.html',
         turmas_matutino=turmas_matutino,
         turmas_vespertino=turmas_vespertino,
-        usuario=session['usuario']
+        usuario=session['usuario'],
+        disciplinas_professor=disciplinas_professor  # ✅ enviado ao HTML
     )
 
 
@@ -1832,11 +1968,14 @@ def area_responsavel():
             ra.conteudo,
             ra.visualizado,
             p.login AS professor_login,
-            t.nome AS turma_nome
+            t.nome AS turma_nome,
+            GROUP_CONCAT(pd.disciplina, ', ') AS professor_funcao
         FROM recados_aluno ra
         JOIN professores p ON ra.professor_id = p.id
         JOIN turmas t ON ra.turma_id = t.id
+        LEFT JOIN professor_disciplinas pd ON pd.professor_id = p.id
         WHERE ra.aluno_id = ?
+          AND IFNULL(ra.excluido_para_responsavel, 0) = 0
     '''
     params_rec = [aluno_id]
 
@@ -1850,7 +1989,10 @@ def area_responsavel():
         except ValueError:
             pass
 
-    sql_rec += " ORDER BY ra.data_criacao DESC"
+    sql_rec += '''
+        GROUP BY ra.id
+        ORDER BY ra.data_criacao DESC
+    '''
 
     cursor.execute(sql_rec, params_rec)
     recados_rows = cursor.fetchall()
@@ -1858,17 +2000,37 @@ def area_responsavel():
     recados_aluno = []
     for r in recados_rows:
         d = dict(r)
+
+        # ================== FORMATAÇÃO DA DATA (PADRÃO BR) ==================
         data_cr = d.get('data_criacao')
+
         if data_cr:
-            # pega só a parte da data (YYYY-MM-DD) e converte
-            data_yyyy_mm_dd = data_cr[:10]
             try:
-                dt = datetime.strptime(data_yyyy_mm_dd, '%Y-%m-%d')
-                d['data_criacao_br'] = dt.strftime('%d/%m/%Y')
-            except ValueError:
-                d['data_criacao_br'] = data_cr
+                # Caso venha como datetime
+                if isinstance(data_cr, datetime):
+                    d['data_criacao_br'] = data_cr.strftime('%d/%m/%Y')
+
+                # Caso venha como string com data e hora
+                elif ' ' in data_cr:
+                    dt = datetime.strptime(data_cr, '%Y-%m-%d %H:%M:%S')
+                    d['data_criacao_br'] = dt.strftime('%d/%m/%Y')
+
+                # Caso venha apenas a data
+                else:
+                    dt = datetime.strptime(data_cr, '%Y-%m-%d')
+                    d['data_criacao_br'] = dt.strftime('%d/%m/%Y')
+
+            except Exception:
+                # Fallback de segurança
+                d['data_criacao_br'] = data_cr[:10]
+
         else:
             d['data_criacao_br'] = '-'
+
+        # ================== GARANTIA DA FUNÇÃO ==================
+        if not d.get('professor_funcao'):
+            d['professor_funcao'] = '-'
+
         recados_aluno.append(d)
 
     cursor.close()
@@ -1880,7 +2042,7 @@ def area_responsavel():
     c_bib = conn_bib.cursor()
 
     c_bib.execute("""
-        SELECT 
+        SELECT
             titulo_livro,
             data_emprestimo,
             data_prevista_devolucao,
@@ -2038,7 +2200,7 @@ def visualizar_responsaveis():
     responsaveis = []
     if turma_id:
         cursor.execute('''
-            SELECT 
+            SELECT
                 responsaveis.id,
                 responsaveis.login,
                 responsaveis.telefone,
@@ -2087,33 +2249,81 @@ def cadastrar_aluno():
     turmas = cursor.fetchall()
 
     if request.method == 'POST':
-        turma_id = request.form.get('turma_id')
+        turma_id = (request.form.get('turma_id') or "").strip()
+
+        # nomes digitados manualmente (já existia no seu sistema)
         nomes = request.form.getlist('nomes[]')
 
-        if not turma_id or not nomes:
-            flash("Por favor, selecione uma turma e insira pelo menos um aluno.")
+        # NOVO: PDF opcional
+        pdf_file = request.files.get('pdf_alunos')
+
+        if not turma_id:
+            flash("Por favor, selecione uma turma.")
             cursor.close()
             conn.close()
             return redirect(url_for('cadastrar_aluno'))
 
+        # Se veio PDF, extrai e junta com os nomes digitados
+        if pdf_file and pdf_file.filename:
+            try:
+                nomes_pdf = extrair_nomes_alunos_do_pdf(pdf_file)
+                nomes.extend(nomes_pdf)
+            except Exception as e:
+                flash(f"Não foi possível importar do PDF: {e}")
+                cursor.close()
+                conn.close()
+                return redirect(url_for('cadastrar_aluno'))
+
+        # Limpa lista final
+        nomes = [(n or "").strip() for n in nomes]
+        nomes = [n for n in nomes if n]
+
+        if not nomes:
+            flash("Insira ao menos um nome OU envie um PDF para importar.")
+            cursor.close()
+            conn.close()
+            return redirect(url_for('cadastrar_aluno'))
+
+        # Evitar duplicar nomes já existentes na turma
+        cursor.execute("SELECT nome FROM alunos WHERE turma_id = ?", (turma_id,))
+        existentes = { (row["nome"] or "").strip().upper() for row in cursor.fetchall() }
+
+        novos = []
+        vistos_form = set()
+
+        for n in nomes:
+            key = n.upper()
+            if key in existentes:
+                continue
+            if key in vistos_form:
+                continue
+            vistos_form.add(key)
+            novos.append((n, turma_id))
+
         try:
-            for nome in nomes:
-                nome = nome.strip()
-                if nome:
-                    cursor.execute("INSERT INTO alunos (nome, turma_id) VALUES (?, ?)", (nome, turma_id))
-            conn.commit()
-            flash(f"{len([n for n in nomes if n.strip()])} aluno(s) cadastrado(s) com sucesso!")
-        except sqlite3.IntegrityError:
-            flash("Erro ao cadastrar os alunos. Verifique os dados e tente novamente.")
+            if novos:
+                antes = conn.total_changes
+                cursor.executemany("INSERT OR IGNORE INTO alunos (nome, turma_id) VALUES (?, ?)", novos)
+                conn.commit()
+                inseridos = conn.total_changes - antes
+                ignorados = len(novos) - inseridos
+                flash(
+                    f"Importação concluída: {inseridos} aluno(s) cadastrado(s). {ignorados} ignorado(s) por já existirem.")
+            else:
+                flash("Nenhum aluno novo para cadastrar (todos já existiam na turma).")
+        except sqlite3.Error as e:
+            conn.rollback()
+            flash(f"Erro ao cadastrar alunos: {e}")
         finally:
             cursor.close()
             conn.close()
 
-        return redirect(url_for('dashboard_moderador'))
+        return redirect(url_for('cadastrar_aluno'))
 
     cursor.close()
     conn.close()
     return render_template('cadastrar_aluno.html', turmas=turmas)
+
 
 
 @app.route('/selecionar_turma', methods=['GET'])
@@ -2234,7 +2444,7 @@ def registrar_ocorrencia():
         conn = conectar_bd()
         cursor = conn.cursor()
         cursor.execute('''
-            INSERT INTO ocorrencias (aluno_id, turma_id, data, tipo_ocorrencia, motivo, professor, 
+            INSERT INTO ocorrencias (aluno_id, turma_id, data, tipo_ocorrencia, motivo, professor,
                                      chamar_responsavel, data_reuniao, hora_reuniao, total_dias)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (aluno_id, turma_id, data_ocorrencia, tipo_ocorrencia, motivo, professor,
@@ -2289,7 +2499,7 @@ def visualizar_ocorrencias():
 
         # Montar SQL das ocorrências com professor
         sql = '''
-            SELECT 
+            SELECT
                 ocorrencias.id,                -- 0
                 alunos.nome AS aluno_nome,     -- 1
                 turmas.nome AS turma_nome,     -- 2
@@ -2341,7 +2551,7 @@ def download_ocorrencias_pdf(turma_id):
     cursor = conn.cursor()
 
     cursor.execute('''
-        SELECT 
+        SELECT
             alunos.nome AS aluno_nome,
             turmas.nome AS turma_nome,
             ocorrencias.professor,
@@ -2896,6 +3106,9 @@ def listar_recados_aluno():
             ra.id,
             ra.data_criacao,
             ra.visualizado,
+            IFNULL(ra.excluido_para_responsavel, 0) AS excluido_para_responsavel,
+            ra.excluido_em,
+            ra.excluido_por_login,
             t.nome  AS turma_nome,
             a.nome  AS aluno_nome,
             ra.conteudo
@@ -2931,6 +3144,52 @@ def listar_recados_aluno():
         turma_selecionada=turma_id,
         aluno_selecionado=aluno_id,
     )
+
+
+@app.route('/recados_aluno/excluir/<int:recado_aluno_id>', methods=['POST'])
+def excluir_recado_aluno_para_responsavel(recado_aluno_id):
+    # Apenas professor logado
+    if 'usuario' not in session or session.get('tipo') != 'professor':
+        flash("Acesso não autorizado.")
+        return redirect(url_for('login'))
+
+    professor_login = session['usuario']
+    professor_id = obter_professor_id(professor_login)
+    if not professor_id:
+        flash("Professor não encontrado.")
+        return redirect(url_for('dashboard_professor'))
+
+    conn = conectar_bd()
+    cursor = conn.cursor()
+    try:
+        # Confere se o recado pertence ao professor logado
+        cursor.execute(
+            "SELECT id FROM recados_aluno WHERE id = ? AND professor_id = ?",
+            (recado_aluno_id, professor_id)
+        )
+        row = cursor.fetchone()
+        if not row:
+            flash("Você não tem permissão para excluir este recado.")
+            return redirect(url_for('listar_recados_aluno'))
+
+        cursor.execute(
+            """UPDATE recados_aluno
+               SET excluido_para_responsavel = 1,
+                   excluido_em = datetime('now','localtime'),
+                   excluido_por_login = ?
+               WHERE id = ? AND professor_id = ?""",
+            (professor_login, recado_aluno_id, professor_id)
+        )
+        conn.commit()
+        flash("Recado removido da Área do Responsável (mantido no histórico interno).")
+    except sqlite3.Error as e:
+        conn.rollback()
+        flash(f"Erro ao excluir recado: {e}")
+    finally:
+        cursor.close()
+        conn.close()
+
+    return redirect(url_for('listar_recados_aluno'))
 
 
 @app.route('/recados_aluno/marcar_lido/<int:recado_id>', methods=['POST'])
@@ -2986,32 +3245,36 @@ def listar_recados_aluno_gestor():
 
     # Alunos (se tiver turma escolhida, filtra por ela)
     if turma_id:
-        cursor.execute(
-            "SELECT id, nome FROM alunos WHERE turma_id = ? ORDER BY nome",
-            (turma_id,)
-        )
+        cursor.execute("SELECT id, nome FROM alunos WHERE turma_id = ? ORDER BY nome", (turma_id,))
     else:
         cursor.execute("SELECT id, nome FROM alunos ORDER BY nome")
     alunos = cursor.fetchall()
 
-    # Consulta principal dos recados
+    # Consulta principal dos recados (AGORA COM excluido_para_responsavel)
     sql = '''
         SELECT
             ra.id,
             ra.data_criacao,
             ra.visualizado,
+            IFNULL(ra.excluido_para_responsavel, 0) AS excluido_para_responsavel,
+            ra.excluido_em,
+            ra.excluido_por_login,
+
             a.id  AS aluno_id,
             a.nome AS aluno_nome,
+
             t.id  AS turma_id,
             t.nome AS turma_nome,
             t.turno AS turno,
+
             p.id  AS professor_id,
             p.login AS professor_login,
+
             ra.conteudo
         FROM recados_aluno ra
-        JOIN alunos a      ON ra.aluno_id    = a.id
-        JOIN turmas t      ON ra.turma_id    = t.id
-        JOIN professores p ON ra.professor_id = p.id
+        JOIN alunos a       ON ra.aluno_id     = a.id
+        JOIN turmas t       ON ra.turma_id     = t.id
+        JOIN professores p  ON ra.professor_id = p.id
         WHERE 1 = 1
     '''
     params = []
@@ -3053,6 +3316,7 @@ def listar_recados_aluno_gestor():
         aluno_selecionado=aluno_id,
         professor_selecionado=professor_id
     )
+
 
 
 # Verificar senha para ações especiais
@@ -3134,17 +3398,15 @@ def gerar_pdf():
         if not data_str:
             return ""
         try:
-            # Tenta formatos mais comuns
             for padrao in ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%d/%m/%Y"):
                 try:
-                    d = datetime.strptime(data_str[:10], padrao)
+                    d = datetime.strptime(str(data_str)[:10], padrao)
                     return d.strftime("%d/%m/%Y")
                 except ValueError:
                     continue
-            # Se não bater nenhum padrão, devolve como veio
-            return data_str
+            return str(data_str)
         except Exception:
-            return data_str
+            return str(data_str)
 
     # ------------------------------------
     # Montagem do PDF
@@ -3152,22 +3414,42 @@ def gerar_pdf():
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,
-        pagesize=landscape(A4),  # <-- A4 HORIZONTAL
+        pagesize=landscape(A4),  # A4 HORIZONTAL
         leftMargin=24,
         rightMargin=24,
         topMargin=30,
         bottomMargin=24
     )
+
     styles = getSampleStyleSheet()
     titulo_style = styles["Title"]
-    h1 = styles["Heading1"]
     h2 = styles["Heading2"]
     h3 = styles["Heading3"]
     normal = styles["Normal"]
 
+    wrap_style = ParagraphStyle(
+        "wrap_style",
+        parent=normal,
+        fontSize=7,
+        leading=9,
+        spaceAfter=0,
+        spaceBefore=0
+    )
+
+    def _esc(s: str) -> str:
+        return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    def _pwrap(s: str):
+        s = "" if s is None else str(s)
+        s = s.strip()
+        if not s:
+            return Paragraph("—", wrap_style)
+        s = _esc(s)
+        s = s.replace("\r\n", "<br/>").replace("\n", "<br/>").replace("\r", "<br/>")
+        return Paragraph(s, wrap_style)
+
     story = []
 
-    # Cabeçalho com logos (logo.jpg e logo1.PNG no /static)
     static_dir = os.path.join(app.root_path, 'static')
     logo_left_path = os.path.join(static_dir, 'logo.jpg')
     logo_right_path = os.path.join(static_dir, 'logo1.PNG')
@@ -3195,7 +3477,6 @@ def gerar_pdf():
     story.append(header_tbl)
     story.append(Spacer(1, 10))
 
-    # Título principal
     story.append(Paragraph("Relatório Geral – De Olho na Escola", titulo_style))
     story.append(Spacer(1, 8))
     story.append(Paragraph(f"Gerado em: {datetime.now().strftime('%d/%m/%Y %H:%M')}", normal))
@@ -3362,7 +3643,8 @@ def gerar_pdf():
                     o.motivo,
                     o.professor,
                     COALESCE(o.data_reuniao, '') AS data_reuniao,
-                    COALESCE(o.hora_reuniao, '') AS hora_reuniao
+                    COALESCE(o.hora_reuniao, '') AS hora_reuniao,
+                    COALESCE(o.descricao, '') AS descricao
                 FROM ocorrencias o
                 JOIN alunos a ON o.aluno_id = a.id
                 JOIN turmas t ON a.turma_id = t.id
@@ -3376,7 +3658,7 @@ def gerar_pdf():
             if rows:
                 dados_tabela = [["ID", "Aluno", "Turma", "Turno",
                                  "Data", "Tipo", "Motivo",
-                                 "Professor", "Data Reunião", "Hora Reunião"]]
+                                 "Professor", "Descrição", "Data Reunião", "Hora Reunião"]]
                 for r in rows:
                     dados_tabela.append([
                         r["id"],
@@ -3387,6 +3669,7 @@ def gerar_pdf():
                         r["tipo"],
                         r["motivo"],
                         r["professor"],
+                        _pwrap(r["descricao"]),
                         fmt_data(r["data_reuniao"]) if r["data_reuniao"] else "",
                         r["hora_reuniao"] or "",
                     ])
@@ -3396,9 +3679,10 @@ def gerar_pdf():
                     ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
                     ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
                     ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("ALIGN", (0, 0), (-1, 0), "CENTER"),
                     ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
                 ]))
                 story.append(tabela)
             else:
@@ -3406,7 +3690,6 @@ def gerar_pdf():
 
             story.append(Spacer(1, 16))
         except sqlite3.Error:
-            # Se por algum motivo a tabela não existir, não quebra tudo
             story.append(Paragraph("Não foi possível carregar as ocorrências.", normal))
             story.append(Spacer(1, 16))
 
@@ -3449,12 +3732,10 @@ def gerar_pdf():
         story.append(Paragraph("Atestados por Turma e Bimestre", h2))
         story.append(Spacer(1, 6))
 
-        # Descrição dos filtros aplicados
         filtros_txt = []
         if bimestre_atestado:
             filtros_txt.append(f"Bimestre: {bimestre_atestado}")
         if turma_atestado:
-            # Busca nome da turma
             cursor.execute("SELECT nome, turno FROM turmas WHERE id = ?", (turma_atestado,))
             turma_sel = cursor.fetchone()
             if turma_sel:
@@ -3497,7 +3778,265 @@ def gerar_pdf():
         story.append(Spacer(1, 16))
 
     # =========================
-    # 7) PLANEJAMENTOS (somente Conteúdo e Período)
+    # 7) ATENDIMENTOS – EQUIPE GESTORA (MODERADORES)
+    # =========================
+    if "atendimentos_gestao" in tabelas_selecionadas:
+        try:
+            cursor.execute("""
+                SELECT
+                    ar.id,
+                    ar.data_atendimento,
+                    ar.hora_atendimento,
+                    t.nome  AS turma,
+                    t.turno AS turno,
+                    a.nome  AS aluno,
+                    COALESCE(NULLIF(ar.responsavel_nome,''), r.login) AS responsavel,
+                    COALESCE(ar.registrador_nome,'')  AS registrador_nome,
+                    COALESCE(ar.registrador_cargo,'') AS registrador_cargo,
+                    COALESCE(ar.assunto,'')           AS assunto,
+                    ar.envolve_professor,
+                    COALESCE(ar.professor_nome,'')    AS professor_nome,
+                    COALESCE(ar.relato,'')            AS relato,
+                    COALESCE(ar.combinados,'')        AS combinados,
+                    ar.retorno_previsto,
+                    COALESCE(ar.retorno_em,'')        AS retorno_em,
+                    ar.reuniao_agendada,
+                    COALESCE(ar.reuniao_data,'')      AS reuniao_data
+                FROM atendimentos_responsaveis ar
+                JOIN turmas t ON t.id = ar.turma_id
+                JOIN alunos a ON a.id = ar.aluno_id
+                LEFT JOIN responsaveis r ON r.id = ar.responsavel_id
+                ORDER BY ar.data_atendimento DESC, ar.hora_atendimento DESC
+            """)
+            rows = cursor.fetchall()
+
+            story.append(Paragraph("Atendimentos – Equipe Gestora (Moderadores)", h2))
+            story.append(Spacer(1, 6))
+
+            if rows:
+                dados_tabela = [[
+                    "Data", "Hora", "Turma", "Aluno(a)", "Responsável",
+                    "Assunto", "Envolve professor", "Relato", "Combinados",
+                    "Retorno", "Reunião", "Registrado por"
+                ]]
+
+                for r in rows:
+                    retorno_txt = "Não"
+                    if r["retorno_previsto"]:
+                        retorno_txt = "Sim"
+                        if r["retorno_em"]:
+                            retorno_txt += f" ({fmt_data(r['retorno_em'])})"
+
+                    reuniao_txt = "Não"
+                    if r["reuniao_agendada"]:
+                        reuniao_txt = "Sim"
+                        if r["reuniao_data"]:
+                            reuniao_txt += f" ({fmt_data(r['reuniao_data'])})"
+
+                    envolve_prof_txt = "Não"
+                    if r["envolve_professor"]:
+                        envolve_prof_txt = "Sim"
+                        if r["professor_nome"]:
+                            envolve_prof_txt += f" – {r['professor_nome']}"
+
+                    registrador_txt = (r["registrador_nome"] or "").strip()
+                    cargo_txt = (r["registrador_cargo"] or "").strip()
+                    if cargo_txt:
+                        registrador_txt = (registrador_txt + " – " + cargo_txt).strip(" –")
+                    if not registrador_txt:
+                        registrador_txt = "—"
+
+                    dados_tabela.append([
+                        fmt_data(r["data_atendimento"]),
+                        (r["hora_atendimento"] or ""),
+                        f"{r['turma']} ({r['turno']})",
+                        r["aluno"],
+                        (r["responsavel"] or "—"),
+                        _pwrap(r["assunto"]),
+                        envolve_prof_txt,
+                        _pwrap(r["relato"]),
+                        _pwrap(r["combinados"]),
+                        retorno_txt,
+                        reuniao_txt,
+                        _pwrap(registrador_txt),
+                    ])
+
+                tabela = Table(dados_tabela, repeatRows=1)
+                tabela.setStyle(TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ]))
+                story.append(tabela)
+            else:
+                story.append(Paragraph("Nenhum atendimento de gestão cadastrado.", normal))
+
+            story.append(Spacer(1, 16))
+        except sqlite3.Error:
+            story.append(Paragraph("Não foi possível carregar os atendimentos da gestão.", normal))
+            story.append(Spacer(1, 16))
+
+    # =========================
+    # 8) ATENDIMENTOS – SOE (sem encaminhamentos)
+    # =========================
+    if "soe_atendimentos" in tabelas_selecionadas:
+        try:
+            try:
+                ensure_soe_table()
+            except Exception:
+                pass
+
+            cursor.execute("""
+                SELECT
+                    s.id,
+                    s.data_atendimento,
+                    s.hora_atendimento,
+                    t.nome  AS turma,
+                    t.turno AS turno,
+                    a.nome  AS aluno,
+                    COALESCE(s.responsavel_nome,'')  AS responsavel_nome,
+                    COALESCE(s.orientadora_nome,'')  AS orientadora_nome,
+                    COALESCE(s.assunto,'')           AS assunto,
+                    COALESCE(s.relato,'')            AS relato,
+                    COALESCE(s.combinados,'')        AS combinados,
+                    s.retorno_previsto,
+                    COALESCE(s.retorno_em,'')        AS retorno_em,
+                    s.reuniao_agendada,
+                    COALESCE(s.reuniao_data,'')      AS reuniao_data
+                FROM soe_atendimentos s
+                JOIN turmas t ON t.id = s.turma_id
+                JOIN alunos a ON a.id = s.aluno_id
+                ORDER BY s.data_atendimento DESC, s.hora_atendimento DESC
+            """)
+            rows = cursor.fetchall()
+
+            story.append(Paragraph("Atendimentos – SOE", h2))
+            story.append(Spacer(1, 6))
+
+            if rows:
+                dados_tabela = [[
+                    "Data", "Hora", "Turma", "Aluno(a)", "Responsável",
+                    "Orientadora", "Assunto", "Relato", "Combinados",
+                    "Retorno", "Reunião"
+                ]]
+
+                for r in rows:
+                    retorno_txt = "Não"
+                    if r["retorno_previsto"]:
+                        retorno_txt = "Sim"
+                        if r["retorno_em"]:
+                            retorno_txt += f" ({fmt_data(r['retorno_em'])})"
+
+                    reuniao_txt = "Não"
+                    if r["reuniao_agendada"]:
+                        reuniao_txt = "Sim"
+                        if r["reuniao_data"]:
+                            reuniao_txt += f" ({fmt_data(r['reuniao_data'])})"
+
+                    dados_tabela.append([
+                        fmt_data(r["data_atendimento"]),
+                        (r["hora_atendimento"] or ""),
+                        f"{r['turma']} ({r['turno']})",
+                        r["aluno"],
+                        _pwrap(r["responsavel_nome"]),
+                        _pwrap(r["orientadora_nome"]),
+                        _pwrap(r["assunto"]),
+                        _pwrap(r["relato"]),
+                        _pwrap(r["combinados"]),
+                        retorno_txt,
+                        reuniao_txt,
+                    ])
+
+                tabela = Table(dados_tabela, repeatRows=1)
+                tabela.setStyle(TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ]))
+                story.append(tabela)
+            else:
+                story.append(Paragraph("Nenhum atendimento do SOE cadastrado.", normal))
+
+            story.append(Spacer(1, 16))
+        except sqlite3.Error:
+            story.append(Paragraph("Não foi possível carregar os atendimentos do SOE.", normal))
+            story.append(Spacer(1, 16))
+
+    # =========================
+    # 9) BIBLIOTECA – Empréstimos (datas e status)
+    # =========================
+    if "emprestimos_biblioteca" in tabelas_selecionadas:
+        try:
+            cursor.execute("""
+                SELECT
+                    e.id,
+                    e.data_emprestimo,
+                    e.data_prevista_devolucao,
+                    e.data_devolucao,
+                    e.status,
+                    e.titulo_livro,
+                    COALESCE(e.autor,'') AS autor,
+                    COALESCE(e.codigo_interno,'') AS codigo_interno,
+                    a.nome AS aluno,
+                    t.nome AS turma,
+                    t.turno AS turno
+                FROM emprestimos_biblioteca e
+                JOIN alunos a ON a.id = e.aluno_id
+                JOIN turmas t ON t.id = e.turma_id
+                ORDER BY e.data_emprestimo DESC
+            """)
+            rows = cursor.fetchall()
+
+            story.append(Paragraph("Biblioteca – Empréstimos de Livros", h2))
+            story.append(Spacer(1, 6))
+
+            if rows:
+                dados_tabela = [[
+                    "Data empréstimo", "Prevista devolução", "Data devolução", "Status",
+                    "Turma", "Aluno(a)", "Título", "Autor", "Código"
+                ]]
+                for r in rows:
+                    dados_tabela.append([
+                        fmt_data(r["data_emprestimo"]),
+                        fmt_data(r["data_prevista_devolucao"]),
+                        fmt_data(r["data_devolucao"]),
+                        r["status"],
+                        f"{r['turma']} ({r['turno']})",
+                        r["aluno"],
+                        _pwrap(r["titulo_livro"]),
+                        _pwrap(r["autor"]),
+                        _pwrap(r["codigo_interno"]),
+                    ])
+
+                tabela = Table(dados_tabela, repeatRows=1)
+                tabela.setStyle(TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ]))
+                story.append(tabela)
+            else:
+                story.append(Paragraph("Nenhum empréstimo de biblioteca cadastrado.", normal))
+
+            story.append(Spacer(1, 16))
+        except sqlite3.Error:
+            story.append(Paragraph("Não foi possível carregar os empréstimos da biblioteca.", normal))
+            story.append(Spacer(1, 16))
+
+    # =========================
+    # 10) PLANEJAMENTOS
     # =========================
     if "planejamentos" in tabelas_selecionadas:
         sql_pl = """
@@ -3536,7 +4075,6 @@ def gerar_pdf():
             story.append(Spacer(1, 16))
         else:
             for p in planejamentos:
-                # Turmas do planejamento
                 cursor.execute("""
                     SELECT t.nome, t.turno
                     FROM planejamentos_turmas pt
@@ -3560,7 +4098,6 @@ def gerar_pdf():
 
                 story.append(Spacer(1, 4))
 
-                # Itens do planejamento – SOMENTE Conteúdo e Período
                 cursor.execute("""
                     SELECT
                         conteudo,
@@ -3585,7 +4122,7 @@ def gerar_pdf():
                                 periodo = inicio or fim
 
                         dados_tabela.append([
-                            item["conteudo"],
+                            _pwrap(item["conteudo"]),
                             periodo
                         ])
 
@@ -3606,7 +4143,7 @@ def gerar_pdf():
                 story.append(Spacer(1, 16))
 
     # =========================
-    # 8) AVALIAÇÕES BIMESTRAIS
+    # 11) AVALIAÇÕES BIMESTRAIS
     # =========================
     if "avaliacoes" in tabelas_selecionadas:
         sql_av = """
@@ -3629,7 +4166,6 @@ def gerar_pdf():
         """
         params_av = []
 
-        # reaproveita o filtro de bimestre, se você selecionar lá em cima
         if bimestre_planejamento:
             try:
                 b = int(bimestre_planejamento)
@@ -3647,19 +4183,9 @@ def gerar_pdf():
         story.append(Spacer(1, 6))
 
         if rows:
-            # Mesma “aparência” da versão antiga: ID, Turma, Disciplina, Bimestre, Ano, etc.
             dados_tabela = [[
-                "ID",
-                "Turma",
-                "Disciplina",
-                "Bimestre",
-                "Ano",
-                "Tipo",
-                "Descrição",
-                "Conteúdos",
-                "Data avaliação",
-                "Pontuação",
-                "Professor"
+                "ID", "Turma", "Disciplina", "Bimestre", "Ano",
+                "Tipo", "Descrição", "Conteúdos", "Data", "Pontuação", "Professor"
             ]]
 
             for r in rows:
@@ -3670,14 +4196,13 @@ def gerar_pdf():
                     f"{r['bimestre']}º",
                     r["ano"],
                     r["tipo"],
-                    r["descricao"],
-                    r["conteudos"],
+                    _pwrap(r["descricao"]),
+                    _pwrap(r["conteudos"]),
                     fmt_data(r["data_avaliacao"]),
                     r["pontuacao"],
                     r["professor"],
                 ])
 
-            # Se quiser, depois a gente pode ajustar colWidths aqui também
             tabela = Table(dados_tabela, repeatRows=1)
             tabela.setStyle(TableStyle([
                 ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
@@ -3688,18 +4213,14 @@ def gerar_pdf():
                 ("FONTSIZE", (0, 0), (-1, -1), 7),
             ]))
             story.append(tabela)
-
-
         else:
             story.append(Paragraph("Nenhuma avaliação bimestral cadastrada.", normal))
 
         story.append(Spacer(1, 16))
 
-    # Fecha conexão antes de gerar o PDF
     cursor.close()
     conn.close()
 
-    # Gera o PDF
     doc.build(story)
     pdf = buffer.getvalue()
     buffer.close()
@@ -3708,46 +4229,6 @@ def gerar_pdf():
     response.headers["Content-Type"] = "application/pdf"
     response.headers["Content-Disposition"] = "attachment; filename=relatorio_geral.pdf"
     return response
-
-
-def limpar_conteudo(texto):
-    """
-    Remove caracteres invisíveis e normaliza bullets/listas
-    para evitar quadrados no PDF.
-    """
-    if not texto:
-        return ""
-
-    # Normaliza Unicode (remove caracteres ocultos)
-    import unicodedata
-    texto = unicodedata.normalize("NFKD", texto)
-
-    # Quebra em linhas e remove formatação estranha
-    linhas = texto.replace("\r", "").split("\n")
-
-    linhas_limpa = []
-    for linha in linhas:
-        # Remove bullets especiais que viram quadrados
-        linha = linha.replace("•", "- ")
-        linha = linha.replace("▪", "- ")
-        linha = linha.replace("‣", "- ")
-        linha = linha.replace("●", "- ")
-
-        # Remove espaços invisíveis
-        linha = linha.replace("\u200b", "")  # zero-width space
-        linha = linha.replace("\ufeff", "")
-
-        # Se começa com caractere estranho, troca por "-"
-        if linha.strip() and not linha.strip()[0].isalnum() and linha.strip()[0] not in "-":
-            linha = "- " + linha.strip()
-
-        linhas_limpa.append(linha)
-
-    # Junta de volta com <br/> para o ReportLab quebrar linha
-    return "<br/>".join(linhas_limpa)
-
-
-# Visualizar alunos de uma turma
 
 @app.route('/visualizar_turmas/<int:turma_id>')
 def visualizar_alunos_turma(turma_id):
@@ -3804,6 +4285,23 @@ def registrar_planejamento():
     ano_atual = hoje.year
     bimestre_atual = ((hoje.month - 1) // 3) + 1
 
+    conn = conectar_bd()
+    cursor = conn.cursor()
+
+    # ✅ Disciplinas/Funções escolhidas no cadastro (professor_disciplinas)
+    cursor.execute("""
+        SELECT disciplina
+        FROM professor_disciplinas
+        WHERE professor_id = ?
+        ORDER BY disciplina
+    """, (professor_id,))
+    disciplinas_rows = cursor.fetchall()
+    disciplinas_professor = [row['disciplina'] for row in disciplinas_rows] if disciplinas_rows else []
+
+    # Turmas (como você já fazia)
+    cursor.execute("SELECT id, nome, turno FROM turmas ORDER BY nome")
+    turmas = cursor.fetchall()
+
     if request.method == 'POST':
         try:
             ano = int(request.form.get('ano_letivo', ano_atual))
@@ -3815,7 +4313,7 @@ def registrar_planejamento():
         except:
             bimestre = bimestre_atual
 
-        disciplina = request.form.get('disciplina')
+        disciplina = (request.form.get('disciplina') or "").strip()
 
         turmas_ids = request.form.getlist('turmas[]')
         conteudos = request.form.getlist('conteudos[]')
@@ -3824,12 +4322,18 @@ def registrar_planejamento():
         pontuacoes = request.form.getlist('pontuacoes[]')
         observacoes = request.form.get('observacoes_gerais', "").strip()
 
-        if not disciplina or not turmas_ids or not conteudos:
-            flash("Preencha disciplina, pelo menos uma turma e um conteúdo.")
+        # ✅ trava: disciplina precisa ser uma das cadastradas pelo professor
+        if disciplinas_professor and disciplina not in disciplinas_professor:
+            flash("Disciplina inválida. Selecione uma disciplina cadastrada no seu perfil.")
+            cursor.close()
+            conn.close()
             return redirect(url_for('registrar_planejamento'))
 
-        conn = conectar_bd()
-        cursor = conn.cursor()
+        if not disciplina or not turmas_ids or not conteudos:
+            flash("Preencha disciplina, pelo menos uma turma e um conteúdo.")
+            cursor.close()
+            conn.close()
+            return redirect(url_for('registrar_planejamento'))
 
         try:
             cursor.execute("""
@@ -3847,16 +4351,18 @@ def registrar_planejamento():
                 """, (planejamento_id, turma_id))
 
             for i, conteudo in enumerate(conteudos):
-                texto = conteudo.strip()
+                texto = (conteudo or "").strip()
                 if not texto:
                     continue
 
-                periodo = periodos[i].strip() if i < len(periodos) else ""
+                periodo = (periodos[i] if i < len(periodos) else "").strip()
                 partes = periodo.split(" a ")
-                data_inicio = partes[0] if len(partes) > 0 and partes[0] else None
-                data_fim = partes[1] if len(partes) > 1 and partes[1] else None
+                data_inicio = partes[0].strip() if len(partes) > 0 and partes[0].strip() else None
+                data_fim = partes[1].strip() if len(partes) > 1 and partes[1].strip() else None
 
-                forma_avaliacao = instrumentos[i].strip() if i < len(instrumentos) else None
+                forma_avaliacao = (instrumentos[i] if i < len(instrumentos) else None)
+                if forma_avaliacao is not None:
+                    forma_avaliacao = forma_avaliacao.strip()
 
                 try:
                     pont_valor = float(pontuacoes[i].replace(',', '.')) if i < len(pontuacoes) else None
@@ -3871,29 +4377,30 @@ def registrar_planejamento():
 
             conn.commit()
             flash("Planejamento registrado com sucesso!")
+            cursor.close()
+            conn.close()
+            return redirect(url_for('listar_planejamentos_professor'))
 
         except sqlite3.Error as e:
             conn.rollback()
             flash(f"Erro ao registrar planejamento: {e}")
 
-        finally:
             cursor.close()
             conn.close()
+            return redirect(url_for('registrar_planejamento'))
 
-        return redirect(url_for('listar_planejamentos_professor'))
-
-    conn = conectar_bd()
-    cursor = conn.cursor()
-    cursor.execute("SELECT id, nome, turno FROM turmas ORDER BY nome")
-    turmas = cursor.fetchall()
+    # GET (ou POST que caiu por erro): renderiza com disciplinas do professor
+    cursor.close()
     conn.close()
 
     return render_template(
         'registrar_planejamento.html',
         ano_atual=ano_atual,
         bimestre_atual=bimestre_atual,
-        turmas=turmas
+        turmas=turmas,
+        disciplinas_professor=disciplinas_professor  # ✅ AGORA VAI PRO SELECT
     )
+
 
 
 @app.route('/planejamento/professor')
@@ -4030,7 +4537,7 @@ def listar_planejamentos_gestor():
 
     # ---- Consulta principal com filtros dinâmicos ----
     sql = '''
-        SELECT 
+        SELECT
             p.id,
             p.disciplina,
             p.bimestre,
@@ -4041,9 +4548,9 @@ def listar_planejamentos_gestor():
             SUM(COALESCE(pi.pontuacao_total, 0)) AS total_pontos
         FROM planejamentos p
         JOIN professores pr ON p.professor_id = pr.id
-        LEFT JOIN planejamentos_turmas pt 
+        LEFT JOIN planejamentos_turmas pt
             ON pt.planejamento_id = p.id
-        LEFT JOIN turmas t 
+        LEFT JOIN turmas t
             ON t.id = pt.turma_id
         LEFT JOIN planejamento_itens pi
             ON pi.planejamento_id = p.id
@@ -4088,8 +4595,8 @@ def listar_planejamentos_gestor():
     # ---- Listas para popular os filtros (combos) ----
     # Professores aprovados
     cursor.execute("""
-        SELECT DISTINCT login 
-        FROM professores 
+        SELECT DISTINCT login
+        FROM professores
         WHERE status = 'aprovado'
         ORDER BY login
     """)
@@ -4425,6 +4932,29 @@ def registrar_avaliacao_bimestral():
     ano_atual = hoje.year
     bimestre_atual = ((hoje.month - 1) // 3) + 1
 
+    # ------------------------ GET (base) + lista de disciplinas do professor ------------------------
+    # (vamos buscar antes, porque precisamos usar no GET e também validar no POST)
+    conn = conectar_bd()
+    cursor = conn.cursor()
+
+    # ✅ Disciplinas cadastradas pelo professor (para preencher o select)
+    cursor.execute("""
+        SELECT disciplina
+        FROM professor_disciplinas
+        WHERE professor_id = ?
+        ORDER BY disciplina
+    """, (professor_id,))
+    disciplinas_rows = cursor.fetchall()
+    disciplinas_professor = [r["disciplina"] for r in disciplinas_rows] if disciplinas_rows else []
+
+    # Fallback: se por algum motivo o professor ainda não tiver disciplina cadastrada,
+    # você pode manter DISCIPLINAS como plano B (evita travar a tela).
+    if not disciplinas_professor:
+        disciplinas_professor = DISCIPLINAS
+
+    cursor.close()
+    conn.close()
+
     # ------------------------ POST: salvar avaliações ------------------------
     if request.method == 'POST':
         disciplina = request.form.get('disciplina')
@@ -4442,6 +4972,11 @@ def registrar_avaliacao_bimestral():
             flash("Selecione a disciplina e pelo menos uma turma.")
             return redirect(url_for('registrar_avaliacao_bimestral'))
 
+        # ✅ Validação: disciplina precisa pertencer ao professor
+        if disciplina not in disciplinas_professor:
+            flash("Disciplina inválida para o seu cadastro. Selecione uma disciplina da sua lista.")
+            return redirect(url_for('registrar_avaliacao_bimestral'))
+
         tem_conteudo = any((c or "").strip() for c in conteudos_list)
         if not tem_conteudo:
             flash("Preencha ao menos um bloco de avaliação com conteúdos.")
@@ -4452,7 +4987,7 @@ def registrar_avaliacao_bimestral():
 
         try:
             for i, conteudo in enumerate(conteudos_list):
-                texto = (conteudo or "").trim() if hasattr(conteudo, "trim") else (conteudo or "").strip()
+                texto = (conteudo or "").strip()
                 if not texto:
                     continue
 
@@ -4511,7 +5046,7 @@ def registrar_avaliacao_bimestral():
     cursor.execute("SELECT id, nome, turno FROM turmas ORDER BY turno, nome")
     turmas = cursor.fetchall()
 
-    # 🔧 AQUI ESTAVA O ERRO – SQL CORRIGIDO
+    # SQL corrigido (mantido como você trouxe)
     cursor.execute(
         """
         SELECT
@@ -4539,11 +5074,12 @@ def registrar_avaliacao_bimestral():
     return render_template(
         "registrar_avaliacao.html",
         turmas=turmas,
-        disciplinas=DISCIPLINAS,
+        disciplinas=disciplinas_professor,  # ✅ AGORA SÓ AS DISCIPLINAS DO PROFESSOR
         ano_atual=ano_atual,
         bimestre_atual=bimestre_atual,
         conteudos_planejados=conteudos_planejados,
     )
+
 
 
 @app.route('/avaliacoes/excluir/<int:avaliacao_id>', methods=['POST'])
@@ -4673,7 +5209,7 @@ def listar_avaliacoes_professor():
     # --------- LISTAS PARA OS SELECTS ----------
     # Anos que esse professor já usou em avaliações
     cursor.execute("""
-        SELECT DISTINCT ano 
+        SELECT DISTINCT ano
         FROM avaliacoes_bimestrais
         WHERE professor_id = ?
         ORDER BY ano DESC

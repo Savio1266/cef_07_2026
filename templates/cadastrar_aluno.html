@@ -42,7 +42,7 @@
         form {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
         }
 
         label {
@@ -51,7 +51,7 @@
             color: #444;
         }
 
-        select, input[type="text"] {
+        select, input[type="text"], input[type="file"] {
             width: 100%;
             padding: 11px;
             font-size: 15px;
@@ -60,10 +60,20 @@
             background: #f8f9fa;
         }
 
-        select:focus, input[type="text"]:focus {
+        select:focus, input[type="text"]:focus, input[type="file"]:focus {
             border-color: #007bff;
             outline: none;
             box-shadow: 0 0 6px rgba(0,123,255,0.4);
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #555;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            border-radius: 10px;
+            line-height: 1.35;
         }
 
         .aluno-group {
@@ -92,9 +102,7 @@
             transition: opacity 0.3s ease;
         }
 
-        .remove-btn:hover {
-            opacity: 0.8;
-        }
+        .remove-btn:hover { opacity: 0.8; }
 
         .btn-add {
             background: #17a2b8;
@@ -105,12 +113,10 @@
             border-radius: 8px;
             cursor: pointer;
             width: 100%;
-            margin-top: 6px;
+            margin-top: 4px;
         }
 
-        .btn-add:hover {
-            background: #138496;
-        }
+        .btn-add:hover { background: #138496; }
 
         .btn-submit {
             background: #28a745;
@@ -123,9 +129,7 @@
             width: 100%;
         }
 
-        .btn-submit:hover {
-            background: #218838;
-        }
+        .btn-submit:hover { background: #218838; }
 
         .btn-secondary {
             display: block;
@@ -140,69 +144,73 @@
             margin-top: 8px;
         }
 
-        .btn-secondary:hover {
-            background: #5a6268;
-        }
+        .btn-secondary:hover { background: #5a6268; }
 
         @media (max-width: 480px) {
             .aluno-group {
                 flex-direction: column;
                 align-items: stretch;
             }
-            .remove-btn {
-                width: 100%;
-            }
+            .remove-btn { width: 100%; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Cadastrar Estudantes</h1>
+<div class="container">
+    <h1>Cadastrar Estudantes</h1>
 
-        <form action="{{ url_for('cadastrar_aluno') }}" method="POST" id="alunoForm">
+    <!-- IMPORTANTE: enctype para upload de PDF -->
+    <form action="{{ url_for('cadastrar_aluno') }}" method="POST" id="alunoForm" enctype="multipart/form-data">
 
-            <label for="turma_id">Turma</label>
-            <select name="turma_id" id="turma_id" required>
-                <option value="" disabled selected>Selecione a turma</option>
-                {% for turma in turmas %}
-                    <option value="{{ turma.id }}">{{ turma.nome }} ({{ turma.turno }})</option>
-                {% endfor %}
-            </select>
+        <label for="turma_id">Turma</label>
+        <select name="turma_id" id="turma_id" required>
+            <option value="" disabled selected>Selecione a turma</option>
+            {% for turma in turmas %}
+                <option value="{{ turma.id }}">{{ turma.nome }} ({{ turma.turno }})</option>
+            {% endfor %}
+        </select>
 
-            <label>Nome dos Estudantes</label>
-            <div id="alunosContainer">
-                <div class="aluno-group">
-                    <input type="text" name="nomes[]" placeholder="Nome completo do estudante" required>
-                </div>
+        <div class="hint">
+            <b>Importar por PDF (opcional):</b><br>
+            Você pode anexar o PDF de enturmação para cadastrar vários estudantes de uma vez.<br>
+            <b>O sistema vai extrair apenas os nomes</b> (código, telefone e outros campos serão ignorados).
+        </div>
+
+        <label for="pdf_alunos">Anexar PDF (opcional)</label>
+        <input type="file" name="pdf_alunos" id="pdf_alunos" accept="application/pdf">
+
+        <label>Nome dos Estudantes (opcional, caso queira digitar também)</label>
+        <div id="alunosContainer">
+            <div class="aluno-group">
+                <input type="text" name="nomes[]" placeholder="Nome completo do estudante">
             </div>
+        </div>
 
-            <button type="button" id="addAlunoBtn" class="btn-add">
-                <i class="fas fa-user-plus"></i> Adicionar Estudante
-            </button>
+        <button type="button" id="addAlunoBtn" class="btn-add">
+            Adicionar Estudante
+        </button>
 
-            <button type="submit" class="btn-submit">
-                <i class="fas fa-save"></i> Salvar Estudantes
-            </button>
-        </form>
+        <button type="submit" class="btn-submit">
+            Salvar / Importar
+        </button>
+    </form>
 
-        <a href="{{ url_for('dashboard_moderador') }}" class="btn-secondary">
-            <i class="fas fa-arrow-left"></i> Voltar
-        </a>
-    </div>
+    <a href="{{ url_for('dashboard_moderador') }}" class="btn-secondary">
+        Voltar
+    </a>
+</div>
 
-    <script>
-        document.getElementById('addAlunoBtn').addEventListener('click', () => {
-            const container = document.getElementById('alunosContainer');
-            const field = document.createElement('div');
-            field.classList.add('aluno-group');
-            field.innerHTML = `
-                <input type="text" name="nomes[]" placeholder="Nome completo do estudante" required>
-                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">
-                    Remover
-                </button>
-            `;
-            container.appendChild(field);
-        });
-    </script>
+<script>
+    document.getElementById('addAlunoBtn').addEventListener('click', () => {
+        const container = document.getElementById('alunosContainer');
+        const field = document.createElement('div');
+        field.classList.add('aluno-group');
+        field.innerHTML = `
+            <input type="text" name="nomes[]" placeholder="Nome completo do estudante">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()">Remover</button>
+        `;
+        container.appendChild(field);
+    });
+</script>
 </body>
 </html>

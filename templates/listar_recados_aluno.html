@@ -1,386 +1,423 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recados por Aluno – Professor</title>
+    <meta charset="UTF-8">
+    <title>Meus Recados por Aluno</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSS principal do sistema -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Ícones -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
-  <!-- CSS global (se você usa) -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #007bff, #6c757d);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
 
-  <!-- Font Awesome -->
-  <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 20px 25px 25px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
 
-  <style>
-    :root{
-      --bg1:#eef6ff;
-      --bg2:#f7f7fb;
+        h1 {
+            font-size: 22px;
+            text-align: center;
+            margin: 0 0 5px 0;
+            color: #007bff;
+        }
 
-      --card:#ffffff;
-      --border:#e5e7eb;
-      --shadow: 0 12px 30px rgba(15,23,42,.10);
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 18px;
+        }
 
-      --text:#0f172a;
-      --muted:#64748b;
+        .filters-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            border: 1px solid #e0e0e0;
+        }
 
-      --primary:#0ea5e9;
-      --primary2:#2563eb;
+        .filters-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0056b3;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
 
-      --row:#f8fafc;
-      --row2:#ffffff;
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            align-items: flex-end;
+        }
 
-      --ok-bg:#eafaf0;
-      --ok-bd:#86efac;
-      --ok-tx:#166534;
+        label {
+            font-size: 13px;
+            color: #555;
+            display: block;
+            margin-bottom: 3px;
+        }
 
-      --no-bg:#fff1f2;
-      --no-bd:#fecdd3;
-      --no-tx:#9f1239;
-    }
+        select {
+            width: 100%;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 13px;
+        }
 
-    *{box-sizing:border-box}
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: none;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
 
-    body{
-      margin:0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      background:
-        radial-gradient(900px 520px at 10% 10%, rgba(14,165,233,.18), transparent 55%),
-        radial-gradient(760px 420px at 90% 16%, rgba(37,99,235,.12), transparent 55%),
-        linear-gradient(135deg, var(--bg1), var(--bg2));
-      color: var(--text);
-      min-height: 100vh;
-    }
+        .btn-primary {
+            background: #007bff;
+            color: #fff;
+        }
 
-    .wrap{
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 22px 14px 40px;
-    }
+        .btn-secondary {
+            background: #6c757d;
+            color: #fff;
+        }
 
-    .topbar{
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
+        .btn-danger {
+            background: #dc3545;
+            color: #fff;
+        }
 
-    .title{
-      display:flex;
-      gap: 12px;
-      align-items:center;
-    }
+        .btn:hover {
+            transform: translateY(-1px);
+        }
 
-    .badge{
-      width:44px;height:44px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(14,165,233,.16), rgba(37,99,235,.12));
-      border:1px solid var(--border);
-      display:flex;align-items:center;justify-content:center;
-      color: #0b4a6b;
-      box-shadow: var(--shadow);
-    }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
 
-    h1{
-      margin:0;
-      font-size: 20px;
-      letter-spacing:.2px;
-      color: var(--text);
-    }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
 
-    .subtitle{
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-    }
+        .btn-danger:hover {
+            background: #b02a37;
+        }
 
-    .actions{
-      display:flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
 
-    .btn{
-      appearance:none;
-      border:1px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 12px;
-      text-decoration:none;
-      display:inline-flex;
-      gap: 8px;
-      align-items:center;
-      font-weight: 800;
-      font-size: 13px;
-      transition: .15s ease;
-      box-shadow: 0 6px 18px rgba(15,23,42,.06);
-      white-space: nowrap;
-    }
-    .btn:hover{transform: translateY(-1px); border-color: #cbd5e1}
-    .btn.primary{
-      background: linear-gradient(135deg, rgba(14,165,233,.18), rgba(37,99,235,.14));
-      border-color: rgba(14,165,233,.30);
-      color: #0b4a6b;
-    }
+        .table-wrapper {
+            max-height: 430px;
+            overflow-y: auto;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
 
-    .card{
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-    }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
 
-    .filters{
-      display:grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 10px;
-      align-items:end;
-    }
-    @media (max-width: 900px){
-      .filters{grid-template-columns: 1fr;}
-    }
+        thead {
+            background: #007bff;
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
 
-    label{
-      display:block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 700;
-    }
+        th, td {
+            padding: 8px 8px;
+            border-bottom: 1px solid #e0e0e0;
+            text-align: left;
+            vertical-align: top;
+        }
 
-    select{
-      width:100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      outline:none;
-      font-size: 13px;
-    }
-    select:focus{
-      border-color: rgba(14,165,233,.55);
-      box-shadow: 0 0 0 4px rgba(14,165,233,.12);
-    }
+        th {
+            font-weight: bold;
+            white-space: nowrap;
+        }
 
-    .btn-row{
-      display:flex;
-      gap:10px;
-      flex-wrap: wrap;
-      align-items:center;
-    }
+        tr:nth-child(even) td {
+            background: #f9fafb;
+        }
 
-    .flash{
-      margin: 14px 0 0;
-      padding: 12px 12px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-    }
+        .col-data {
+            width: 130px;
+            white-space: nowrap;
+            text-align: center;
+        }
 
-    .table-wrap{
-      margin-top: 14px;
-      overflow:auto;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-    }
+        .col-turma {
+            width: 130px;
+            white-space: nowrap;
+        }
 
-    table{
-      width:100%;
-      border-collapse: collapse;
-      min-width: 820px;
-      font-size: 13px;
-    }
+        .col-aluno {
+            width: 200px;
+        }
 
-    th, td{
-      padding: 11px 10px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
+        .col-status {
+            width: 190px;
+            white-space: nowrap;
+        }
 
-    th{
-      text-align:left;
-      color: #0f172a;
-      font-size: 12px;
-      letter-spacing: .25px;
-      background: linear-gradient(135deg, rgba(14,165,233,.16), rgba(37,99,235,.12));
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      font-weight: 900;
-      white-space: nowrap;
-      border-bottom: 1px solid var(--border);
-    }
+        .col-recado {
+            width: 100%;
+            max-width: 420px;
+            word-wrap: break-word;
+            white-space: normal;
+        }
 
-    tr:nth-child(even) td{background: var(--row);}
-    tr:nth-child(odd) td{background: var(--row2);}
-    tr:hover td{background: #eef6ff;}
+        .col-acoes {
+            width: 200px;
+            white-space: nowrap;
+        }
 
-    .pill{
-      display:inline-flex;
-      align-items:center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 900;
-      white-space: nowrap;
-      background: #f1f5f9;
-      color: var(--text);
-    }
-    .pill.ok{
-      border-color: var(--ok-bd);
-      background: var(--ok-bg);
-      color: var(--ok-tx);
-    }
-    .pill.no{
-      border-color: var(--no-bd);
-      background: var(--no-bg);
-      color: var(--no-tx);
-    }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+            background: #17a2b8;
+            margin-right: 6px;
+        }
 
-    .muted{color: var(--muted); font-size: 13px}
+        .badge-status-lido { background: #28a745; }
+        .badge-status-novo { background: #ffc107; color: #856404; }
+        .badge-excluido { background: #dc3545; }
 
-    .content{
-      color: var(--text);
-      line-height: 1.35;
-      white-space: pre-wrap;
-    }
+        .no-data {
+            text-align: center;
+            padding: 16px;
+            font-size: 13px;
+            color: #777;
+        }
 
-    .empty{
-      padding: 18px;
-      color: var(--muted);
-      text-align:center;
-    }
-  </style>
+        footer {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+
+        @media (max-width: 760px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 6px 6px;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
-
 <body>
-  <div class="wrap">
-
-    <div class="topbar">
-      <div class="title">
-        <div class="badge"><i class="fa-solid fa-envelope-open-text"></i></div>
-        <div>
-          <h1>Recados por Aluno</h1>
-          <div class="subtitle">Visualize os recados enviados e se já foram visualizados pelo responsável.</div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <a class="btn primary" href="{{ url_for('registrar_recado_aluno') }}">
-          <i class="fa-solid fa-plus"></i> Registrar recado
-        </a>
-        <a class="btn" href="{{ url_for('dashboard_professor') }}">
-          <i class="fa-solid fa-arrow-left"></i> Voltar
-        </a>
-      </div>
+<div class="container">
+    <h1>Meus Recados por Aluno</h1>
+    <div class="subtitle">
+        Recados registrados por você para os responsáveis dos estudantes
     </div>
 
-    <div class="card">
-      <form method="GET" action="{{ url_for('listar_recados_aluno') }}">
-        <div class="filters">
-          <div>
-            <label for="turma_id"><i class="fa-solid fa-people-group"></i> Turma</label>
-            <select id="turma_id" name="turma_id" onchange="this.form.submit()">
-              <option value="">Todas as turmas</option>
-              {% for t in turmas %}
-                <option value="{{ t[0] if t is sequence else t.id }}"
-                        {% if turma_selecionada and (turma_selecionada|string) == ((t[0] if t is sequence else t.id)|string) %}selected{% endif %}>
-                  {{ (t[2] ~ ' - ' ~ t[1]) if (t is sequence and t|length >= 3) else (t.turno ~ ' - ' ~ t.nome if t.turno is defined else t.nome) }}
-                </option>
-              {% endfor %}
-            </select>
-            <div class="muted" style="margin-top:6px;">
-              Ao escolher a turma, a lista de alunos do filtro é carregada automaticamente.
+    <!-- Caixa de filtros -->
+    <div class="filters-box">
+        <div class="filters-title">
+            <i class="fas fa-filter"></i> Filtros de pesquisa
+        </div>
+        <form method="get" action="{{ url_for('listar_recados_aluno') }}" id="form-filtros">
+            <div class="filters-grid">
+
+                <!-- Filtro por Turma -->
+                <div>
+                    <label for="turma_id">Turma</label>
+                    {% set turma_sel = turma_selecionada %}
+                    <select name="turma_id" id="turma_id">
+                        <option value="">Todas as turmas</option>
+                        {% for turma in turmas or [] %}
+                            <option value="{{ turma.id }}"
+                                {% if turma_sel and turma_sel|string == turma.id|string %}selected{% endif %}>
+                                {{ turma.nome }}{% if turma.turno %} ({{ turma.turno }}){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Filtro por Aluno -->
+                <div>
+                    <label for="aluno_id">Aluno</label>
+                    {% set aluno_sel = aluno_selecionado %}
+                    <select name="aluno_id" id="aluno_id">
+                        <option value="">Todos os alunos</option>
+                        {% if alunos %}
+                            {% for aluno in alunos %}
+                                <option value="{{ aluno.id }}"
+                                    {% if aluno_sel and aluno_sel|string == aluno.id|string %}selected{% endif %}>
+                                    {{ aluno.nome }}
+                                </option>
+                            {% endfor %}
+                        {% endif %}
+                    </select>
+                </div>
+
+                <!-- Botões -->
+                <div style="margin-top:4px;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                    <a href="{{ url_for('listar_recados_aluno') }}"
+                       class="btn btn-secondary btn-small" style="margin-left: 6px;">
+                        <i class="fas fa-eraser"></i> Limpar
+                    </a>
+                </div>
             </div>
-          </div>
-
-          <div>
-            <label for="aluno_id"><i class="fa-solid fa-user-graduate"></i> Aluno</label>
-            <select id="aluno_id" name="aluno_id">
-              <option value="">Todos os alunos</option>
-              {% for a in alunos %}
-                <option value="{{ a[0] if a is sequence else a.id }}"
-                        {% if aluno_selecionado and (aluno_selecionado|string) == ((a[0] if a is sequence else a.id)|string) %}selected{% endif %}>
-                  {{ a[1] if a is sequence else a.nome }}
-                </option>
-              {% endfor %}
-            </select>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn" type="submit">
-              <i class="fa-solid fa-filter"></i> Filtrar
-            </button>
-            <a class="btn" href="{{ url_for('listar_recados_aluno') }}">
-              <i class="fa-solid fa-broom"></i> Limpar
-            </a>
-          </div>
-        </div>
-      </form>
-
-      {% with messages = get_flashed_messages() %}
-        {% if messages %}
-          {% for msg in messages %}
-            <div class="flash"><i class="fa-solid fa-circle-info"></i> {{ msg }}</div>
-          {% endfor %}
-        {% endif %}
-      {% endwith %}
-
-      <div class="table-wrap">
-        {% if recados and recados|length > 0 %}
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 120px;">Data</th>
-                <th style="width: 160px;">Turma</th>
-                <th style="width: 220px;">Aluno</th>
-                <th style="width: 160px;">Status</th>
-                <th>Recado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for r in recados %}
-                <tr>
-                  <td class="muted">
-                    {{ r['data_criacao'] if r['data_criacao'] is defined else r[1] }}
-                  </td>
-                  <td>{{ r['turma_nome'] if r['turma_nome'] is defined else r[3] }}</td>
-                  <td>{{ r['aluno_nome'] if r['aluno_nome'] is defined else r[4] }}</td>
-
-                  {% set vis = (r['visualizado'] if r['visualizado'] is defined else r[2]) %}
-                  <td>
-                    {% if vis %}
-                      <span class="pill ok"><i class="fa-solid fa-check"></i> Visualizado</span>
-                    {% else %}
-                      <span class="pill no"><i class="fa-solid fa-eye-slash"></i> Não visualizado</span>
-                    {% endif %}
-                  </td>
-
-                  <td class="content">
-                    {{ r['conteudo'] if r['conteudo'] is defined else r[5] }}
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        {% else %}
-          <div class="empty">
-            <i class="fa-regular fa-face-smile"></i>
-            Nenhum recado encontrado com os filtros selecionados.
-          </div>
-        {% endif %}
-      </div>
+        </form>
     </div>
 
-  </div>
+    <!-- Tabela de recados -->
+    <div class="table-wrapper">
+        {% if recados and recados|length > 0 %}
+            <table>
+                <thead>
+                <tr>
+                    <th class="col-data">Data</th>
+                    <th class="col-turma">Turma</th>
+                    <th class="col-aluno">Aluno</th>
+                    <th class="col-status">Status</th>
+                    <th class="col-recado">Recado</th>
+                    <th class="col-acoes">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for recado in recados %}
+                    <tr>
+                        <td class="col-data">
+                            {% if recado['data_criacao'] %}
+                                {{ recado['data_criacao'][:10] }} {{ recado['data_criacao'][11:16] }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td class="col-turma">
+                            {{ recado['turma_nome'] or '-' }}
+                        </td>
+                        <td class="col-aluno">
+                            {{ recado['aluno_nome'] or '-' }}
+                        </td>
+                        <td class="col-status">
+                            {% if recado['excluido_para_responsavel'] %}
+                                <span class="badge badge-excluido">Excluído p/ responsável</span>
+
+                                <div style="margin-top:6px; font-size:12px; color:#6b7280; text-align:center;">
+                                    {% if recado['excluido_em'] %}
+                                        Em: {{ recado['excluido_em'][8:10] }}/{{ recado['excluido_em'][5:7] }}/{{ recado['excluido_em'][:4] }}
+                                        {{ recado['excluido_em'][11:16] }}
+                                    {% else %}
+                                        Em: -
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                {% if recado['visualizado'] %}
+                                    <span class="badge badge-status-lido">Visto</span>
+                                {% else %}
+                                    <span class="badge badge-status-novo">Não visto</span>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                        <td class="col-recado">
+                            {% if recado['excluido_para_responsavel'] %}
+                                <em style="color:#6b7280;">(Recado mantido no histórico interno. O responsável não visualiza mais.)</em>
+                                <div style="margin-top:6px;">{{ recado['conteudo'] or '' }}</div>
+                            {% else %}
+                                {{ recado['conteudo'] or '' }}
+                            {% endif %}
+                        </td>
+                        <td class="col-acoes">
+                            {% if recado['excluido_para_responsavel'] %}
+                                <span style="color:#6b7280;font-size:12px;">Sem ações</span>
+                            {% else %}
+                                <form method="post"
+                                      action="{{ url_for('excluir_recado_aluno_para_responsavel', recado_aluno_id=recado['id']) }}"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('Tem certeza? O responsável não verá mais este recado.');">
+                                    <button type="submit" class="btn btn-danger btn-small">
+                                        <i class="fas fa-trash"></i> Excluir p/ responsável
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="no-data">
+                Nenhum recado encontrado para os filtros selecionados.
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 12px;">
+        <a href="{{ url_for('dashboard_professor') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar ao Painel do Professor
+        </a>
+    </div>
+
+    <footer>
+        Visualização dos recados lançados pelo professor – De Olho na Escola • CEF 07.
+    </footer>
+</div>
+
+<script>
+    const turmaSelect = document.getElementById('turma_id');
+
+    // Quando mudar a turma: submeter filtros automaticamente
+    if(turmaSelect){
+        turmaSelect.addEventListener('change', function () {
+            document.getElementById('form-filtros').submit();
+        });
+    }
+</script>
 </body>
 </html>

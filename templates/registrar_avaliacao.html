@@ -19,9 +19,7 @@
             --ciano: #0891b2;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             font-family: Arial, sans-serif;
@@ -74,11 +72,7 @@
             flex-shrink: 0;
         }
 
-        .logo-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
         .header-left h1 {
             font-size: 1.25rem;
@@ -132,18 +126,9 @@
             font-size: 0.78rem;
         }
 
-        .pill-info span {
-            font-weight: 600;
-            color: #e5e7eb;
-        }
-
-        .pill-bimestre {
-            color: #bfdbfe;
-        }
-
-        .pill-ano {
-            color: #a5b4fc;
-        }
+        .pill-info span { font-weight: 600; color: #e5e7eb; }
+        .pill-bimestre { color: #bfdbfe; }
+        .pill-ano { color: #a5b4fc; }
 
         .cartao {
             background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.9));
@@ -184,18 +169,9 @@
         }
 
         @media (max-width: 840px) {
-            .header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .header-right {
-                text-align: left;
-            }
-
-            .grid-2 {
-                grid-template-columns: 1fr;
-            }
+            .header { flex-direction: column; align-items: flex-start; }
+            .header-right { text-align: left; }
+            .grid-2 { grid-template-columns: 1fr; }
         }
 
         label {
@@ -220,9 +196,7 @@
         }
 
         input::placeholder,
-        textarea::placeholder {
-            color: #6b7280;
-        }
+        textarea::placeholder { color: #6b7280; }
 
         input:focus,
         select:focus,
@@ -232,30 +206,14 @@
             box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
         }
 
-        textarea {
-            min-height: 70px;
-            resize: vertical;
-        }
+        textarea { min-height: 70px; resize: vertical; }
+        small { font-size: 0.75rem; color: #9ca3af; }
 
-        small {
-            font-size: 0.75rem;
-            color: #9ca3af;
-        }
-
-        .linha {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
-
-        .linha > div {
-            flex: 1;
-        }
+        .linha { display: flex; gap: 10px; margin-bottom: 8px; }
+        .linha > div { flex: 1; }
 
         @media (max-width: 720px) {
-            .linha {
-                flex-direction: column;
-            }
+            .linha { flex-direction: column; }
         }
 
         .turmas-box {
@@ -282,10 +240,7 @@
             color: #e5e7eb;
         }
 
-        .turma-item input {
-            margin-right: 6px;
-            width: auto;
-        }
+        .turma-item input { margin-right: 6px; width: auto; }
 
         .bloco-avaliacao {
             border: 1px solid rgba(148, 163, 184, 0.7);
@@ -304,11 +259,7 @@
             padding-bottom: 4px;
         }
 
-        .bloco-header span {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: #e5e7eb;
-        }
+        .bloco-header span { font-size: 0.9rem; font-weight: 600; color: #e5e7eb; }
 
         .btn-remover-bloco {
             background: transparent;
@@ -320,9 +271,7 @@
             cursor: pointer;
         }
 
-        .btn-remover-bloco:hover {
-            background: rgba(248, 113, 113, 0.15);
-        }
+        .btn-remover-bloco:hover { background: rgba(248, 113, 113, 0.15); }
 
         .botoes-acoes {
             display: flex;
@@ -349,9 +298,7 @@
             cursor: pointer;
         }
 
-        .btn-ghost:hover {
-            background: rgba(15, 23, 42, 0.85);
-        }
+        .btn-ghost:hover { background: rgba(15, 23, 42, 0.85); }
 
         .btn-primary {
             border-radius: 999px;
@@ -368,16 +315,10 @@
             box-shadow: 0 10px 25px rgba(37, 99, 235, 0.5);
         }
 
-        .btn-primary span.icon {
-            font-size: 1rem;
-        }
+        .btn-primary span.icon { font-size: 1rem; }
 
-        .btn-primary:hover {
-            filter: brightness(1.05);
-            transform: translateY(-1px);
-        }
+        .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
 
-        /* Lista de conteúdos planejados */
         .lista-conteudos-planejados {
             display: flex;
             flex-wrap: wrap;
@@ -413,7 +354,6 @@
 </head>
 <body>
 <div class="container">
-    <!-- CABEÇALHO -->
     <div class="header">
         <div class="header-left-wrapper">
             <div class="logo-wrap">
@@ -444,7 +384,6 @@
     </div>
 
     <form method="POST">
-        <!-- CARTÃO 1: DADOS GERAIS -->
         <div class="cartao">
             <h2>1. Dados gerais</h2>
             <p class="descricao-cartao">
@@ -475,7 +414,7 @@
                         </div>
                         <div>
                             <label>Ano:</label>
-                            <input type="number" value="{{ ano_atual }}" readonly>
+                            <input type="number" name="ano" value="{{ ano_atual }}" readonly>
                             <small>O ano é calculado automaticamente.</small>
                         </div>
                     </div>
@@ -500,7 +439,6 @@
             </div>
         </div>
 
-        <!-- CARTÃO 2: AVALIAÇÕES -->
         <div class="cartao">
             <h2>2. Avaliações do bimestre</h2>
             <p class="descricao-cartao">
@@ -621,7 +559,6 @@
         const primeiro = container.querySelector('.bloco-avaliacao');
         const novo = primeiro.cloneNode(true);
 
-        // Limpa os campos do bloco clonado
         novo.querySelectorAll('input, textarea').forEach(el => {
             if (el.type === 'date' || el.type === 'number' || el.type === 'text') {
                 el.value = '';
@@ -642,26 +579,29 @@
         atualizarTitulos();
     }
 
-    let blocoAtivo = null;
+    // ✅ FUNÇÃO NOVA: escolhe automaticamente o bloco de destino
+    function obterBlocoDestino() {
+        const blocos = document.querySelectorAll('#blocos-avaliacao .bloco-avaliacao');
+        if (!blocos || blocos.length === 0) return null;
 
-    // Marca qual bloco de avaliação está ativo (onde o conteúdo será colado)
-    document.addEventListener('click', function (e) {
-        const bloco = e.target.closest('.bloco-avaliacao');
-        if (bloco) {
-            blocoAtivo = bloco;
-        }
-    });
+        // Se só existe 1, usa ele
+        if (blocos.length === 1) return blocos[0];
+
+        // Se tem vários, usa o último (normalmente é o bloco mais recente)
+        return blocos[blocos.length - 1];
+    }
 
     function configurarCliqueConteudosPlanejados() {
         const botoes = document.querySelectorAll('.tag-conteudo-planejado');
         botoes.forEach(btn => {
             btn.addEventListener('click', function () {
                 const texto = this.getAttribute('data-conteudo') || '';
-                if (!blocoAtivo) {
-                    alert('Clique primeiro em um bloco de avaliação para selecionar onde colar o conteúdo.');
-                    return;
-                }
-                const textarea = blocoAtivo.querySelector('textarea[name="conteudos"]');
+
+                // ✅ Agora NÃO precisa clicar antes no bloco!
+                const blocoDestino = obterBlocoDestino();
+                if (!blocoDestino) return;
+
+                const textarea = blocoDestino.querySelector('textarea[name="conteudos"]');
                 if (textarea) {
                     if (textarea.value.trim()) {
                         textarea.value = textarea.value.trim() + '\n- ' + texto;
@@ -674,7 +614,6 @@
         });
     }
 
-    // 🔹 FILTRAR CONTEÚDOS POR BIMESTRE SELECIONADO
     function filtrarConteudosPorBimestre(bim) {
         const botoes = document.querySelectorAll('.tag-conteudo-planejado');
         const valor = (bim || '').trim();
@@ -682,7 +621,6 @@
         botoes.forEach(btn => {
             const bimestreItem = btn.getAttribute('data-bimestre');
             if (!valor) {
-                // se não informou bimestre, não mostra nada (evita usar conteúdo de outro bimestre por engano)
                 btn.style.display = 'none';
             } else if (String(bimestreItem) === valor) {
                 btn.style.display = 'inline-flex';
@@ -692,16 +630,12 @@
         });
     }
 
-    // Inicialização
     atualizarTitulos();
     configurarCliqueConteudosPlanejados();
 
-    // Conectar o input de bimestre ao filtro
     const inputBimestre = document.querySelector('input[name="bimestre"]');
     if (inputBimestre) {
-        // Ao abrir a página, já filtra (se vier preenchido)
         filtrarConteudosPorBimestre(inputBimestre.value);
-
         inputBimestre.addEventListener('input', function () {
             filtrarConteudosPorBimestre(this.value);
         });

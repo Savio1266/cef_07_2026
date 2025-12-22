@@ -915,6 +915,7 @@
                             <tr>
                                 <th>Data</th>
                                 <th>Professor</th>
+                                <th>Função</th>
                                 <th>Turma</th>
                                 <th>Status</th>
                                 <th>Recado</th>
@@ -922,9 +923,11 @@
                             </thead>
                             <tbody>
                             {% for r in recados_aluno %}
+                            {% if not r.get('excluido_para_responsavel') %}
                                 <tr>
-                                    <td>{{ r['data_criacao'][:10] if r['data_criacao'] else '-' }}</td>
+                                    <td>{{ r['data_criacao_br'] }}</td>
                                     <td>{{ r['professor_login'] }}</td>
+                                    <td>{{ r['professor_funcao'] }}</td>
                                     <td>{{ r['turma_nome'] }}</td>
                                     <td>
                                         <span class="status-text {% if r['visualizado'] %}status-lido{% else %}status-novo{% endif %}">
@@ -944,7 +947,8 @@
                                         </details>
                                     </td>
                                 </tr>
-                            {% endfor %}
+                                                        {% endif %}
+{% endfor %}
                             </tbody>
                         </table>
                     </div>
@@ -954,6 +958,7 @@
                     Não há recados registrados para o(a) aluno(a) {{ aluno_nome }} (com o filtro atual).
                 </p>
             {% endif %}
+
         </div>
     </div>
 

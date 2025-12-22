@@ -22,7 +22,7 @@
             background: white;
             padding: 30px 25px;
             width: 100%;
-            max-width: 520px;
+            max-width: 560px;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
             border-radius: 10px;
             text-align: left;
@@ -30,14 +30,8 @@
         }
 
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         h1 {
@@ -93,31 +87,8 @@
             color: #777;
         }
 
-        .checkbox-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-            gap: 6px 10px;
-            background: #f8f9fa;
-            padding: 8px 10px;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-            max-height: 180px;
-            overflow-y: auto;
-        }
-
-        .checkbox-item {
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .checkbox-item input {
-            margin: 0;
-        }
-
-        .turmas-lista {
-            max-height: 180px;
+        .turmas-box {
+            max-height: 190px;
             overflow-y: auto;
             background: #f8f9fa;
             padding: 8px 10px;
@@ -130,7 +101,47 @@
             margin-bottom: 4px;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
+        }
+
+        .turma-option input { margin: 0; }
+
+        .block {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px;
+            background: #ffffff;
+        }
+
+        .block-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .block-title span.badge {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(0,123,255,0.1);
+            color: #007bff;
+            font-weight: 800;
+        }
+
+        .muted {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 10px 0;
         }
 
         button {
@@ -145,9 +156,7 @@
             margin-top: 5px;
         }
 
-        button:hover {
-            background: #0056b3;
-        }
+        button:hover { background: #0056b3; }
 
         .btn-secondary {
             background: #6c757d;
@@ -160,9 +169,7 @@
             transition: background 0.3s ease;
         }
 
-        .btn-secondary:hover {
-            background: #5a6268;
-        }
+        .btn-secondary:hover { background: #5a6268; }
 
         #message {
             display: none;
@@ -180,20 +187,15 @@
             margin-top: 8px;
         }
 
+        .disabled-area {
+            opacity: .55;
+            pointer-events: none;
+        }
+
         @media (max-width: 480px) {
-            .actions {
-                flex-direction: column;
-                gap: 8px;
-            }
-
-            .btn-secondary {
-                width: 100%;
-                text-align: center;
-            }
-
-            button {
-                width: 100%;
-            }
+            .actions { flex-direction: column; gap: 8px; }
+            .btn-secondary { width: 100%; text-align: center; }
+            button { width: 100%; }
         }
     </style>
 </head>
@@ -202,7 +204,7 @@
         <h1>Cadastro de Professor</h1>
         <div class="subtitle">Preencha os dados abaixo para solicitar acesso ao sistema.</div>
 
-        <form action="{{ url_for('cadastro_professor') }}" method="POST" onsubmit="showMessage()">
+        <form action="{{ url_for('cadastro_professor') }}" method="POST" onsubmit="return beforeSubmit();">
             <div class="field-group">
                 <label for="login">Usuário (login)</label>
                 <input type="text" id="login" name="login" placeholder="Ex.: professor.maria" required>
@@ -213,71 +215,42 @@
                 <input type="password" id="senha" name="senha" placeholder="Digite uma senha segura" required>
             </div>
 
-            <div class="field-group">
-                <label>Disciplinas que leciona</label>
-                <span class="small-hint">Selecione todas as disciplinas que você atua.</span>
-                <div class="checkbox-grid">
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="Portugues">
-                        Português
-                    </label>
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="Matematica">
-                        Matemática
-                    </label>
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="Ciencias">
-                        Ciências
-                    </label>
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="Geografia">
-                        Geografia
-                    </label>
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="Historia">
-                        História
-                    </label>
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="Artes">
-                        Artes
-                    </label>
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="Ingles">
-                        Inglês
-                    </label>
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="Educacao Fisica">
-                        Educação Física
-                    </label>
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="PD1">
-                        PD1
-                    </label>
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="PD2">
-                        PD2
-                    </label>
-                    <label class="checkbox-item">
-                        <input type="checkbox" name="disciplinas" value="PD3">
-                        PD3
-                    </label>
+            <!-- BLOCO DISCIPLINA ÚNICA -->
+            <div class="block">
+                <div class="block-title">
+                    Disciplina <span class="badge">Obrigatória</span>
                 </div>
-            </div>
 
-            <div class="field-group">
-                <label>Turmas em que atua</label>
-                <span class="small-hint">Selecione todas as turmas em que você leciona.</span>
-                <div class="turmas-lista">
-                    {% if turmas %}
-                        {% for turma in turmas %}
-                            <label class="turma-option">
-                                <input type="checkbox" name="turmas" value="{{ turma.id }}">
-                                {{ turma.nome }} ({{ turma.turno }})
-                            </label>
+                <div class="field-group">
+                    <label for="disciplina1">Selecione a disciplina</label>
+                    <select id="disciplina1" name="disciplina1" required onchange="onDisciplina1Change()">
+                        <option value="">— Selecione —</option>
+                        {% for d in disciplinas %}
+                            <option value="{{ d }}">{{ d }}</option>
                         {% endfor %}
-                    {% else %}
-                        <p style="font-size: 13px; color: #888;">Ainda não há turmas cadastradas no sistema.</p>
-                    {% endif %}
+                        <option value="Coordenador">Coordenador</option>
+                        <option value="Direção">Direção</option>
+                    </select>
+                    <span class="small-hint">Depois de escolher a disciplina, selecione as turmas em que você atua nela.</span>
+                </div>
+
+                <div class="divider"></div>
+
+                <div id="turmasDisc1Wrap" class="field-group disabled-area">
+                    <label>Turmas</label>
+                    <div class="turmas-box">
+                        {% if turmas %}
+                            {% for turma in turmas %}
+                                <label class="turma-option">
+                                    <input type="checkbox" name="turmas1[]" value="{{ turma.id }}">
+                                    {{ turma.nome }} ({{ turma.turno }})
+                                </label>
+                            {% endfor %}
+                        {% else %}
+                            <p style="font-size: 13px; color: #888;">Ainda não há turmas cadastradas no sistema.</p>
+                        {% endif %}
+                    </div>
+                    <div class="muted" id="disc1Hint">Escolha a disciplina acima para liberar as turmas.</div>
                 </div>
             </div>
 
@@ -293,8 +266,39 @@
 
     <script>
         function showMessage() {
-            const message = document.getElementById('message');
-            message.style.display = 'block';
+            document.getElementById('message').style.display = 'block';
+        }
+
+        function onDisciplina1Change() {
+            const disc1 = document.getElementById('disciplina1').value;
+            const wrap = document.getElementById('turmasDisc1Wrap');
+            const hint = document.getElementById('disc1Hint');
+
+            if (disc1) {
+                wrap.classList.remove('disabled-area');
+                hint.textContent = "Marque as turmas em que você atua nesta disciplina.";
+            } else {
+                wrap.classList.add('disabled-area');
+                hint.textContent = "Escolha a disciplina acima para liberar as turmas.";
+                wrap.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            }
+        }
+
+        function beforeSubmit() {
+            const disc1 = document.getElementById('disciplina1').value;
+            if (!disc1) {
+                alert("Selecione a disciplina.");
+                return false;
+            }
+
+            const turmas1Checked = document.querySelectorAll('input[name="turmas1[]"]:checked').length;
+            if (turmas1Checked === 0) {
+                alert("Selecione pelo menos uma turma.");
+                return false;
+            }
+
+            showMessage();
+            return true;
         }
     </script>
 </body>
